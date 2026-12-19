@@ -33,7 +33,7 @@ import { countMessageTokens } from '@reaatech/llm-cost-telemetry-calculator';
 // Count tokens for a list of messages
 const result = await countMessageTokens('openai', 'gpt-4', [
   { role: 'system', content: 'You are a helpful assistant.' },
-  { role: 'user', content: 'Hello, world!' }
+  { role: 'user', content: 'Hello, world!' },
 ]);
 
 console.log(`Total tokens: ${result.tokens}`);
@@ -64,10 +64,10 @@ const functionDefTokens = await countFunctionTokens('gpt-4', [
     parameters: {
       type: 'object',
       properties: {
-        location: { type: 'string' }
-      }
-    }
-  }
+        location: { type: 'string' },
+      },
+    },
+  },
 ]);
 
 console.log(`Function definition tokens: ${functionDefTokens.tokens}`);
@@ -83,7 +83,7 @@ const estimate = await estimateCost({
   provider: 'openai',
   model: 'gpt-4',
   inputTokens: 1000,
-  maxTokens: 500
+  maxTokens: 500,
 });
 
 console.log(`Estimated cost: $${estimate.usd}`);
@@ -94,12 +94,12 @@ console.log(`Confidence: ${estimate.confidence}`);
 
 ## Key Metrics
 
-| Metric | Description | Accuracy |
-|--------|-------------|----------|
-| `input_tokens` | Prompt tokens | Exact (from tiktoken) |
-| `output_tokens` | Completion tokens | Exact (from response) |
-| `function_tokens` | Function definition tokens | Exact (from tiktoken) |
-| `estimated_tokens` | Pre-call estimation | ~95% accurate |
+| Metric             | Description                | Accuracy              |
+| ------------------ | -------------------------- | --------------------- |
+| `input_tokens`     | Prompt tokens              | Exact (from tiktoken) |
+| `output_tokens`    | Completion tokens          | Exact (from response) |
+| `function_tokens`  | Function definition tokens | Exact (from tiktoken) |
+| `estimated_tokens` | Pre-call estimation        | ~95% accurate         |
 
 ## Best Practices
 
@@ -119,22 +119,22 @@ console.log(`Confidence: ${estimate.confidence}`);
 
 ## Provider Differences
 
-| Provider | Tokenizer | Cache Support |
-|----------|-----------|---------------|
-| OpenAI | tiktoken (cl100k_base) | No |
+| Provider  | Tokenizer                   | Cache Support        |
+| --------- | --------------------------- | -------------------- |
+| OpenAI    | tiktoken (cl100k_base)      | No                   |
 | Anthropic | Estimation (~4 chars/token) | Yes (prompt caching) |
-| Google | Estimation (~4 chars/token) | No |
+| Google    | Estimation (~4 chars/token) | No                   |
 
 ## Token Counting Functions
 
-| Function | Parameters | Returns |
-|----------|------------|---------|
-| `countOpenAITokens(model, text)` | Model name, text string | `Promise<TokenCountResult>` |
-| `countAnthropicTokens(model, text)` | Model name, text string | `Promise<TokenCountResult>` |
-| `countGoogleTokens(model, text)` | Model name, text string | `Promise<TokenCountResult>` |
+| Function                                        | Parameters                     | Returns                     |
+| ----------------------------------------------- | ------------------------------ | --------------------------- |
+| `countOpenAITokens(model, text)`                | Model name, text string        | `Promise<TokenCountResult>` |
+| `countAnthropicTokens(model, text)`             | Model name, text string        | `Promise<TokenCountResult>` |
+| `countGoogleTokens(model, text)`                | Model name, text string        | `Promise<TokenCountResult>` |
 | `countMessageTokens(provider, model, messages)` | Provider, model, message array | `Promise<TokenCountResult>` |
-| `countFunctionTokens(model, functions)` | Model, function definitions | `Promise<TokenCountResult>` |
-| `countText(provider, text)` | Provider, text string | `TokenCountResult` (sync) |
+| `countFunctionTokens(model, functions)`         | Model, function definitions    | `Promise<TokenCountResult>` |
+| `countText(provider, text)`                     | Provider, text string          | `TokenCountResult` (sync)   |
 
 ## Related Skills
 

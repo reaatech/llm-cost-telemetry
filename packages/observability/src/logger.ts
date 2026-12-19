@@ -50,6 +50,12 @@ const DEFAULT_OPTIONS: LoggerOptions = {
   name: 'llm-cost-telemetry',
 };
 
+interface BudgetAlertStatus {
+  threshold: number;
+  percentage: number;
+  action: string;
+}
+
 export class CostLogger {
   private logger: pino.Logger;
 
@@ -105,12 +111,19 @@ export class CostLogger {
     );
   }
 
-  logBudgetAlert(status: {
-    tenant: string;
-    threshold: number;
-    percentage: number;
-    action: string;
-  }): void {
+  logBudgetAlert(status: BudgetAlertStatus & { tenant: string }): void;
+  logBudgetAlert(tenant: string, status: BudgetAlertStatus): void;
+  logBudgetAlert(
+    statusOrTenant: (BudgetAlertStatus & { tenant: string }) | string,
+    alertStatus?: BudgetAlertStatus,
+  ): void {
+    if (typeof statusOrTenant === 'string' && !alertStatus) {
+      throw new TypeError('Budget alert status is required');
+    }
+    const status =
+      typeof statusOrTenant === 'string'
+        ? { tenant: statusOrTenant, ...alertStatus }
+        : statusOrTenant;
     this.logger.warn(
       {
         tenant: status.tenant,

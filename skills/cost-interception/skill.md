@@ -27,8 +27,8 @@ const response = await client.chat.completions.create({
   messages: [{ role: 'user', content: 'Hello!' }],
   telemetry: {
     tenant: 'acme-corp',
-    feature: 'chat-support'
-  }
+    feature: 'chat-support',
+  },
 });
 ```
 
@@ -47,8 +47,8 @@ const response = await client.messages.create({
   messages: [{ role: 'user', content: 'Hello!' }],
   telemetry: {
     tenant: 'acme-corp',
-    feature: 'chat-support'
-  }
+    feature: 'chat-support',
+  },
 });
 ```
 
@@ -65,8 +65,8 @@ const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
 const response = await model.generateContent('Hello!', {
   telemetry: {
     tenant: 'acme-corp',
-    feature: 'chat-support'
-  }
+    feature: 'chat-support',
+  },
 });
 ```
 
@@ -75,7 +75,7 @@ const response = await model.generateContent('Hello!', {
 For custom integrations, use the `CostCollector` to record spans manually:
 
 ```typescript
-import { CostCollector } from '@reaatech/llm-cost-telemetry-aggregation'
+import { CostCollector } from '@reaatech/llm-cost-telemetry-aggregation';
 import { calculateCost } from '@reaatech/llm-cost-telemetry-calculator';
 
 const collector = new CostCollector({
@@ -84,7 +84,7 @@ const collector = new CostCollector({
   onFlush: async (spans) => {
     // Spans are flushed — export to your backend
     console.log(`Flushed ${spans.length} spans`);
-  }
+  },
 });
 
 // Record a span manually
@@ -92,7 +92,7 @@ const { costUsd } = calculateCost({
   provider: 'openai',
   model: 'gpt-4',
   inputTokens: 150,
-  outputTokens: 45
+  outputTokens: 45,
 });
 
 collector.add({
@@ -104,20 +104,20 @@ collector.add({
   telemetry: {
     tenant: 'acme-corp',
     feature: 'chat-support',
-    route: '/api/chat'
-  }
+    route: '/api/chat',
+  },
 });
 ```
 
 ## Key Metrics
 
-| Metric | Description | Captured |
-|--------|-------------|----------|
-| `input_tokens` | Prompt tokens | From provider response |
-| `output_tokens` | Completion tokens | From provider response |
-| `cache_read_tokens` | Cache hit tokens | Anthropic only |
-| `cache_creation_tokens` | Cache write tokens | Anthropic only |
-| `cost_usd` | Total cost | Calculated from pricing |
+| Metric                  | Description        | Captured                |
+| ----------------------- | ------------------ | ----------------------- |
+| `input_tokens`          | Prompt tokens      | From provider response  |
+| `output_tokens`         | Completion tokens  | From provider response  |
+| `cache_read_tokens`     | Cache hit tokens   | Anthropic only          |
+| `cache_creation_tokens` | Cache write tokens | Anthropic only          |
+| `cost_usd`              | Total cost         | Calculated from pricing |
 
 ## Best Practices
 

@@ -28,17 +28,17 @@ pnpm add @reaatech/llm-cost-telemetry-calculator
 ## Quick Start
 
 ```typescript
-import { calculateCost, estimateCost, getPricing } from "@reaatech/llm-cost-telemetry-calculator";
+import { calculateCost, estimateCost, getPricing } from '@reaatech/llm-cost-telemetry-calculator';
 
 const result = calculateCost({
-  provider: "openai",
-  model: "gpt-4",
+  provider: 'openai',
+  model: 'gpt-4',
   inputTokens: 500,
   outputTokens: 200,
 });
 
-console.log(`Cost: $${result.costUsd}`);           // $0.021
-console.log(result.breakdown);                      // { inputCostUsd: 0.015, outputCostUsd: 0.006 }
+console.log(`Cost: $${result.costUsd}`); // $0.021
+console.log(result.breakdown); // { inputCostUsd: 0.015, outputCostUsd: 0.006 }
 ```
 
 ## API Reference
@@ -49,14 +49,14 @@ console.log(result.breakdown);                      // { inputCostUsd: 0.015, ou
 
 Core calculation engine. Options:
 
-| Property | Type | Required | Description |
-|----------|------|----------|-------------|
-| `provider` | `"openai" \| "anthropic" \| "google"` | Yes | LLM provider |
-| `model` | `string` | Yes | Model name (e.g. `"gpt-4"`, `"claude-opus-20240229"`) |
-| `inputTokens` | `number` | Yes | Number of input/prompt tokens |
-| `outputTokens` | `number` | Yes | Number of output/completion tokens |
-| `cacheReadTokens` | `number` | No | Anthropic cache read tokens |
-| `cacheCreationTokens` | `number` | No | Anthropic cache creation tokens |
+| Property              | Type                                                  | Required | Description                                           |
+| --------------------- | ----------------------------------------------------- | -------- | ----------------------------------------------------- |
+| `provider`            | `"openai" \| "anthropic" \| "google" \| "perplexity"` | Yes      | LLM provider                                          |
+| `model`               | `string`                                              | Yes      | Model name (e.g. `"gpt-4"`, `"claude-opus-20240229"`) |
+| `inputTokens`         | `number`                                              | Yes      | Number of input/prompt tokens                         |
+| `outputTokens`        | `number`                                              | Yes      | Number of output/completion tokens                    |
+| `cacheReadTokens`     | `number`                                              | No       | Anthropic cache read tokens                           |
+| `cacheCreationTokens` | `number`                                              | No       | Anthropic cache creation tokens                       |
 
 Returns a `CostBreakdown` with per-category costs and the matched `PricingTier`.
 
@@ -66,8 +66,8 @@ Pre-call estimation for budget gating:
 
 ```typescript
 const estimate = await estimateCost({
-  provider: "openai",
-  model: "gpt-4",
+  provider: 'openai',
+  model: 'gpt-4',
   estimatedInputTokens: 1000,
   estimatedOutputTokens: 500,
 });
@@ -92,9 +92,9 @@ Calculate potential savings from switching models or enabling prompt caching.
 Look up pricing for a specific model. Uses exact match first, then glob pattern matching (e.g. `gpt-4*` matches `gpt-4-0314`):
 
 ```typescript
-import { getPricing } from "@reaatech/llm-cost-telemetry-calculator";
+import { getPricing } from '@reaatech/llm-cost-telemetry-calculator';
 
-const pricing = getPricing("openai", "gpt-4");
+const pricing = getPricing('openai', 'gpt-4');
 // → { input: 30, output: 60, cacheRead: undefined, cacheCreation: undefined }
 ```
 
@@ -107,11 +107,11 @@ Returns all pricing tiers for a provider.
 Override or append pricing at runtime:
 
 ```typescript
-import { addCustomPricing } from "@reaatech/llm-cost-telemetry-calculator";
+import { addCustomPricing } from '@reaatech/llm-cost-telemetry-calculator';
 
 addCustomPricing({
-  provider: "openai",
-  model: "gpt-4o-custom",
+  provider: 'openai',
+  model: 'gpt-4o-custom',
   input: 2.5,
   output: 10,
 });
@@ -161,11 +161,11 @@ Calculate tokens for an entire request including messages, functions, and max ou
 
 ```typescript
 const result = calculateCost({
-  provider: "anthropic",
-  model: "claude-sonnet-20240229",
+  provider: 'anthropic',
+  model: 'claude-sonnet-20240229',
   inputTokens: 1000,
-  cacheReadTokens: 3000,        // cached system prompt
-  cacheCreationTokens: 1000,    // tokens written to cache
+  cacheReadTokens: 3000, // cached system prompt
+  cacheCreationTokens: 1000, // tokens written to cache
   outputTokens: 200,
 });
 
@@ -176,12 +176,12 @@ console.log(result.breakdown);
 ### Pre-Call Budget Check
 
 ```typescript
-import { estimateCost } from "@reaatech/llm-cost-telemetry-calculator";
+import { estimateCost } from '@reaatech/llm-cost-telemetry-calculator';
 
 async function withinBudget(limit: number): Promise<boolean> {
   const estimate = await estimateCost({
-    provider: "anthropic",
-    model: "claude-opus-20240229",
+    provider: 'anthropic',
+    model: 'claude-opus-20240229',
     estimatedInputTokens: 2000,
     estimatedOutputTokens: 1000,
   });

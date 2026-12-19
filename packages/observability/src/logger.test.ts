@@ -131,6 +131,16 @@ describe('CostLogger', () => {
     }).not.toThrow();
   });
 
+  it('supports the documented two-argument budget alert form', () => {
+    expect(() => {
+      logger.logBudgetAlert('test-tenant', {
+        threshold: 0.8,
+        percentage: 85,
+        action: 'notify',
+      });
+    }).not.toThrow();
+  });
+
   it('logs export success without throwing', () => {
     expect(() => {
       logger.logExport('cloudwatch', 10, 150, true);

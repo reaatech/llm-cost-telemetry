@@ -20,6 +20,8 @@ export interface AggregatorOptions {
   timeWindows: TimeWindow[];
   /** Maximum number of records to store (0 = unlimited) */
   maxRecords?: number;
+  /** Maximum number of canonical spans retained for summaries and retrieval (0 = none) */
+  maxSpans?: number;
 }
 
 /**
@@ -29,6 +31,7 @@ const DEFAULT_OPTIONS: AggregatorOptions = {
   dimensions: ['tenant', 'feature', 'route'],
   timeWindows: ['minute', 'hour', 'day'],
   maxRecords: 10000,
+  maxSpans: 10000,
 };
 
 /**
@@ -63,7 +66,14 @@ export class CostAggregator {
     const spanId = span.id ?? span.spanId ?? generateId();
     span.id = spanId;
     span.spanId ??= spanId;
+    this.spans.delete(spanId);
     this.spans.set(spanId, { ...span });
+    const maxSpans = this.options.maxSpans ?? 10000;
+    while (this.spans.size > maxSpans) {
+      const oldest = this.spans.keys().next().value;
+      if (oldest === undefined) break;
+      this.spans.delete(oldest);
+    }
 
     const spanTime = span.startTime ?? span.timestamp ?? new Date();
     for (const window of this.options.timeWindows) {
@@ -275,7 +285,10 @@ export class CostAggregator {
   }
 
   private getSpansForPeriod(period: TimeWindow): CostSpan[] {
-    void period;
-    return Array.from(this.spans.values());
+    const windowStart = getWindowStart(new Date(), period).getTime();
+    return Array.from(this.spans.values()).filter((span) => {
+      const timestamp = span.startTime ?? span.timestamp ?? span.endTime;
+      return timestamp !== undefined && timestamp.getTime() >= windowStart;
+    });
   }
 }

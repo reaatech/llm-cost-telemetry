@@ -28,6 +28,7 @@ describe('Zod Schemas', () => {
       expect(ProviderSchema.parse('openai')).toBe('openai');
       expect(ProviderSchema.parse('anthropic')).toBe('anthropic');
       expect(ProviderSchema.parse('google')).toBe('google');
+      expect(ProviderSchema.parse('perplexity')).toBe('perplexity');
     });
 
     it('should reject invalid provider', () => {

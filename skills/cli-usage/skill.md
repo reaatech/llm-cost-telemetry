@@ -33,14 +33,14 @@ npx llm-cost-telemetry report --period day --group-by tenant,feature,route
 
 **Options:**
 
-| Option | Short | Default | Description |
-|--------|-------|---------|-------------|
-| `--tenant` | `-t` | — | Filter by tenant |
-| `--period` | `-p` | `day` | Time period (minute, hour, day, week, month) |
-| `--format` | `-f` | `json` | Output format (json, table) |
-| `--start` | — | — | Start date (ISO format) |
-| `--end` | — | — | End date (ISO format) |
-| `--group-by` | — | — | Comma-separated dimensions |
+| Option       | Short | Default | Description                                  |
+| ------------ | ----- | ------- | -------------------------------------------- |
+| `--tenant`   | `-t`  | —       | Filter by tenant                             |
+| `--period`   | `-p`  | `day`   | Time period (minute, hour, day, week, month) |
+| `--format`   | `-f`  | `json`  | Output format (json, table)                  |
+| `--start`    | —     | —       | Start date (ISO format)                      |
+| `--end`      | —     | —       | End date (ISO format)                        |
+| `--group-by` | —     | —       | Comma-separated dimensions                   |
 
 ### check — Check Budget Status
 
@@ -59,11 +59,11 @@ npx llm-cost-telemetry check --tenant acme-corp --format text
 
 **Options:**
 
-| Option | Short | Default | Description |
-|--------|-------|---------|-------------|
-| `--tenant` | `-t` | — | Tenant identifier (required) |
-| `--threshold` | — | `0.8` | Alert threshold (0-1) |
-| `--format` | `-f` | `json` | Output format (json, text) |
+| Option        | Short | Default | Description                  |
+| ------------- | ----- | ------- | ---------------------------- |
+| `--tenant`    | `-t`  | —       | Tenant identifier (required) |
+| `--threshold` | —     | `0.8`   | Alert threshold (0-1)        |
+| `--format`    | `-f`  | `json`  | Output format (json, text)   |
 
 ### export — Manual Export Trigger
 
@@ -82,10 +82,10 @@ npx llm-cost-telemetry export --exporter phoenix --period hour
 
 **Options:**
 
-| Option | Short | Default | Description |
-|--------|-------|---------|-------------|
-| `--exporter` | `-e` | — | Exporter type (cloudwatch, cloud-monitoring, phoenix) |
-| `--period` | `-p` | `hour` | Time period to export (hour, day) |
+| Option       | Short | Default | Description                                           |
+| ------------ | ----- | ------- | ----------------------------------------------------- |
+| `--exporter` | `-e`  | —       | Exporter type (cloudwatch, cloud-monitoring, phoenix) |
+| `--period`   | `-p`  | `hour`  | Time period to export (hour, day)                     |
 
 ### config — Show Configuration
 
@@ -101,9 +101,9 @@ npx llm-cost-telemetry config --format env
 
 **Options:**
 
-| Option | Short | Default | Description |
-|--------|-------|---------|-------------|
-| `--format` | — | `json` | Output format (json, env) |
+| Option     | Short | Default | Description               |
+| ---------- | ----- | ------- | ------------------------- |
+| `--format` | —     | `json`  | Output format (json, env) |
 
 ### version — Show Version
 
@@ -117,15 +117,15 @@ npx llm-cost-telemetry version
 
 The CLI reads configuration from environment variables:
 
-| Variable | Description |
-|----------|-------------|
-| `OTEL_SERVICE_NAME` | Service name for telemetry |
-| `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP endpoint |
-| `AWS_REGION` | AWS region for CloudWatch |
-| `GCP_PROJECT_ID` | GCP project for Cloud Monitoring |
-| `LOKI_HOST` | Loki host for Phoenix export |
-| `DEFAULT_DAILY_BUDGET` | Default daily budget |
-| `DEFAULT_MONTHLY_BUDGET` | Default monthly budget |
+| Variable                      | Description                      |
+| ----------------------------- | -------------------------------- |
+| `OTEL_SERVICE_NAME`           | Service name for telemetry       |
+| `OTEL_EXPORTER_OTLP_ENDPOINT` | OTLP endpoint                    |
+| `AWS_REGION`                  | AWS region for CloudWatch        |
+| `GCP_PROJECT_ID`              | GCP project for Cloud Monitoring |
+| `LOKI_HOST`                   | Loki host for Phoenix export     |
+| `DEFAULT_DAILY_BUDGET`        | Default daily budget             |
+| `DEFAULT_MONTHLY_BUDGET`      | Default monthly budget           |
 
 ## Examples
 
@@ -166,10 +166,10 @@ npx llm-cost-telemetry export --exporter cloudwatch --period hour
 
 ## Exit Codes
 
-| Code | Meaning |
-|------|---------|
-| `0` | Success |
-| `1` | Error (budget exceeded, export failed, invalid arguments) |
+| Code | Meaning                                                   |
+| ---- | --------------------------------------------------------- |
+| `0`  | Success                                                   |
+| `1`  | Error (budget exceeded, export failed, invalid arguments) |
 
 ## Best Practices
 

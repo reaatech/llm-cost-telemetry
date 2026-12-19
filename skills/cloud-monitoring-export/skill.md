@@ -26,14 +26,14 @@ const exporter = new CloudMonitoringExporter({
   resourceType: 'gce_instance',
   // Batch settings
   batchSize: 200,
-  flushInterval: 60000
+  flushInterval: 60000,
 });
 ```
 
 ### Export Cost Metrics
 
 ```typescript
-import { CostAggregator } from '@reaatech/llm-cost-telemetry-aggregation'
+import { CostAggregator } from '@reaatech/llm-cost-telemetry-aggregation';
 import { CloudMonitoringExporter } from '@reaatech/llm-cost-telemetry-exporters';
 
 const aggregator = new CostAggregator();
@@ -48,7 +48,10 @@ await exporter.exportRecords(records);
 ### Create Alerting Policy
 
 ```typescript
-import { NotificationChannelServiceClient, AlertPolicyServiceClient } from '@google-cloud/monitoring';
+import {
+  NotificationChannelServiceClient,
+  AlertPolicyServiceClient,
+} from '@google-cloud/monitoring';
 
 const alertClient = new AlertPolicyServiceClient();
 const notificationClient = new NotificationChannelServiceClient();
@@ -59,8 +62,8 @@ const [channel] = await notificationClient.createNotificationChannel({
   notificationChannel: {
     displayName: 'Cost Alerts',
     type: 'email',
-    labels: { email_address: 'team@example.com' }
-  }
+    labels: { email_address: 'team@example.com' },
+  },
 });
 
 // Create alerting policy
@@ -79,15 +82,15 @@ const [policy] = await alertClient.createAlertPolicy({
           aggregations: [
             {
               alignmentPeriod: { seconds: 3600 },
-              perSeriesAligner: 'ALIGN_SUM'
-            }
-          ]
-        }
-      }
+              perSeriesAligner: 'ALIGN_SUM',
+            },
+          ],
+        },
+      },
     ],
     notificationChannels: [channel.name],
-    enabled: true
-  }
+    enabled: true,
+  },
 });
 ```
 
@@ -115,33 +118,33 @@ const dashboard = {
                     alignmentPeriod: { seconds: 3600 },
                     perSeriesAligner: 'ALIGN_SUM',
                     crossSeriesReducer: 'REDUCE_SUM',
-                    groupByFields: ['metric.label.tenant']
-                  }
-                }
-              }
-            }
+                    groupByFields: ['metric.label.tenant'],
+                  },
+                },
+              },
+            },
           ],
           timeshiftDuration: { seconds: 0 },
-          yAxis: { scale: 'LINEAR' }
-        }
-      }
-    ]
-  }
+          yAxis: { scale: 'LINEAR' },
+        },
+      },
+    ],
+  },
 };
 
 await dashboardClient.createDashboard({
   parent: `projects/${projectId}`,
-  dashboard
+  dashboard,
 });
 ```
 
 ## Key Metrics
 
-| Metric Type | Value Type | Labels | Description |
-|-------------|------------|--------|-------------|
-| `custom.googleapis.com/llm/cost` | DOUBLE | tenant, feature, route | Cost in USD |
-| `custom.googleapis.com/llm/tokens` | INT64 | tenant, feature, model | Token count |
-| `custom.googleapis.com/llm/calls` | INT64 | tenant, feature, provider | API call count |
+| Metric Type                        | Value Type | Labels                    | Description    |
+| ---------------------------------- | ---------- | ------------------------- | -------------- |
+| `custom.googleapis.com/llm/cost`   | DOUBLE     | tenant, feature, route    | Cost in USD    |
+| `custom.googleapis.com/llm/tokens` | INT64      | tenant, feature, model    | Token count    |
+| `custom.googleapis.com/llm/calls`  | INT64      | tenant, feature, provider | API call count |
 
 ## Best Practices
 

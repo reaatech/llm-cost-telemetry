@@ -21,26 +21,26 @@ import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 const budgetManager = new BudgetManager({
   // Global budgets
   global: {
-    daily: 500.00,
-    monthly: 10000.00
+    daily: 500.0,
+    monthly: 10000.0,
   },
   // Per-tenant budgets
   tenants: {
     'acme-corp': {
-      daily: 100.00,
-      monthly: 2000.00
+      daily: 100.0,
+      monthly: 2000.0,
     },
     'startup-inc': {
-      daily: 50.00,
-      monthly: 1000.00
-    }
+      daily: 50.0,
+      monthly: 1000.0,
+    },
   },
   // Alert thresholds
   alerts: [
-    { threshold: 0.5, action: 'log' },      // 50% - log warning
-    { threshold: 0.75, action: 'notify' },  // 75% - send notification
-    { threshold: 0.9, action: 'block' }     // 90% - block requests
-  ]
+    { threshold: 0.5, action: 'log' }, // 50% - log warning
+    { threshold: 0.75, action: 'notify' }, // 75% - send notification
+    { threshold: 0.9, action: 'block' }, // 90% - block requests
+  ],
 });
 ```
 
@@ -51,14 +51,14 @@ import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const budgetManager = new BudgetManager({
   tenants: {
-    'acme-corp': { daily: 100.00 }
-  }
+    'acme-corp': { daily: 100.0 },
+  },
 });
 
 // Check budget before making an expensive call
 const status = await budgetManager.check({
   tenant: 'acme-corp',
-  estimatedCost: 5.00
+  estimatedCost: 5.0,
 });
 
 if (!status.withinBudget) {
@@ -79,21 +79,21 @@ import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const budgetManager = new BudgetManager({
   tenants: {
-    'acme-corp': { daily: 100.00 }
+    'acme-corp': { daily: 100.0 },
   },
   alerts: [
     {
       threshold: 0.75,
-      action: 'notify'
+      action: 'notify',
       // Handle notifications by checking BudgetStatus.alerts
-    }
-  ]
+    },
+  ],
 });
 
 // Check status and handle alerts
 const status = await budgetManager.check({
   tenant: 'acme-corp',
-  estimatedCost: 5.00
+  estimatedCost: 5.0,
 });
 
 if (status.alerts?.includes('notify')) {
@@ -109,15 +109,17 @@ import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const budgetManager = new BudgetManager({
   tenants: {
-    'acme-corp': { daily: 100.00, monthly: 2000.00 }
-  }
+    'acme-corp': { daily: 100.0, monthly: 2000.0 },
+  },
 });
 
 // Get current budget status
 const status = await budgetManager.getStatus('acme-corp');
 
 console.log(`Daily: $${status.dailySpent} / $${status.dailyBudget} (${status.dailyPercentage}%)`);
-console.log(`Monthly: $${status.monthlySpent} / $${status.monthlyBudget} (${status.monthlyPercentage}%)`);
+console.log(
+  `Monthly: $${status.monthlySpent} / $${status.monthlyBudget} (${status.monthlyPercentage}%)`,
+);
 ```
 
 ### Configure Alert Actions
@@ -127,39 +129,39 @@ import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const budgetManager = new BudgetManager({
   tenants: {
-    'acme-corp': { daily: 100.00 }
+    'acme-corp': { daily: 100.0 },
   },
   alerts: [
     // Log at 50%
     {
       threshold: 0.5,
       action: 'log',
-      message: 'Budget at 50% - monitor closely'
+      message: 'Budget at 50% - monitor closely',
     },
     // Notify at 75%
     {
       threshold: 0.75,
-      action: 'notify'
+      action: 'notify',
     },
     // Block at 90%
     {
       threshold: 0.9,
       action: 'block',
-      message: 'Budget exhausted - requests blocked'
-    }
-  ]
+      message: 'Budget exhausted - requests blocked',
+    },
+  ],
 });
 ```
 
 ## Key Metrics
 
-| Metric | Description | Thresholds |
-|--------|-------------|------------|
-| `budget_percentage` | Current budget utilization | 0-100% |
-| `spent_today` | Amount spent today | USD |
-| `spent_this_month` | Amount spent this month | USD |
-| `remaining_daily` | Remaining daily budget | USD |
-| `remaining_monthly` | Remaining monthly budget | USD |
+| Metric              | Description                | Thresholds |
+| ------------------- | -------------------------- | ---------- |
+| `budget_percentage` | Current budget utilization | 0-100%     |
+| `spent_today`       | Amount spent today         | USD        |
+| `spent_this_month`  | Amount spent this month    | USD        |
+| `remaining_daily`   | Remaining daily budget     | USD        |
+| `remaining_monthly` | Remaining monthly budget   | USD        |
 
 ## Best Practices
 
@@ -178,11 +180,11 @@ const budgetManager = new BudgetManager({
 
 ## Alert Actions
 
-| Action | Description | Use Case |
-|--------|-------------|----------|
-| `log` | Log warning to console/logs | Early warning (50%) |
-| `notify` | Return alert status for external notification | Serious warning (75%) |
-| `block` | Block further requests | Budget exhausted (90%+) |
+| Action   | Description                                   | Use Case                |
+| -------- | --------------------------------------------- | ----------------------- |
+| `log`    | Log warning to console/logs                   | Early warning (50%)     |
+| `notify` | Return alert status for external notification | Serious warning (75%)   |
+| `block`  | Block further requests                        | Budget exhausted (90%+) |
 
 ## Related Skills
 

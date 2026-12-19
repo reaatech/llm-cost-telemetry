@@ -27,21 +27,25 @@ pnpm add @reaatech/llm-cost-telemetry-observability
 ## Quick Start
 
 ```typescript
-import { TracingManager, MetricsManager, getLogger } from "@reaatech/llm-cost-telemetry-observability";
+import {
+  TracingManager,
+  MetricsManager,
+  getLogger,
+} from '@reaatech/llm-cost-telemetry-observability';
 
 const tracer = new TracingManager({
-  serviceName: "my-llm-app",
-  otlpEndpoint: "http://localhost:4318/v1/traces",
+  serviceName: 'my-llm-app',
+  otlpEndpoint: 'http://localhost:4318/v1/traces',
 });
 await tracer.init();
 
 const metrics = new MetricsManager({
-  serviceName: "my-llm-app",
-  otlpEndpoint: "http://localhost:4318/v1/metrics",
+  serviceName: 'my-llm-app',
+  otlpEndpoint: 'http://localhost:4318/v1/metrics',
 });
 await metrics.init();
 
-const logger = getLogger({ name: "llm-cost" });
+const logger = getLogger({ name: 'llm-cost' });
 logger.logCostSpan(span);
 ```
 
@@ -52,37 +56,37 @@ logger.logCostSpan(span);
 OpenTelemetry tracing with OTLP export:
 
 ```typescript
-import { TracingManager, type TracingOptions } from "@reaatech/llm-cost-telemetry-observability";
+import { TracingManager, type TracingOptions } from '@reaatech/llm-cost-telemetry-observability';
 
 const tracer = new TracingManager({
-  serviceName: "my-llm-app",
-  serviceVersion: "1.0.0",
-  environment: "production",
-  otlpEndpoint: "https://otlp.example.com/v1/traces",
+  serviceName: 'my-llm-app',
+  serviceVersion: '1.0.0',
+  environment: 'production',
+  otlpEndpoint: 'https://otlp.example.com/v1/traces',
   traceSampleRate: 0.1,
 });
 ```
 
 #### `TracingOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `serviceName` | `string` | `"llm-cost-telemetry"` | Service name for telemetry attribution |
-| `serviceVersion` | `string` | — | Service version tag |
-| `environment` | `string` | — | Deployment environment tag |
-| `otlpEndpoint` | `string` | — | OTLP collector endpoint |
-| `traceSampleRate` | `number` | `1.0` | Sampling rate (0.0–1.0) |
-| `resourceAttributes` | `Record<string, string>` | — | Additional resource attributes |
+| Property             | Type                     | Default                | Description                            |
+| -------------------- | ------------------------ | ---------------------- | -------------------------------------- |
+| `serviceName`        | `string`                 | `"llm-cost-telemetry"` | Service name for telemetry attribution |
+| `serviceVersion`     | `string`                 | —                      | Service version tag                    |
+| `environment`        | `string`                 | —                      | Deployment environment tag             |
+| `otlpEndpoint`       | `string`                 | —                      | OTLP collector endpoint                |
+| `traceSampleRate`    | `number`                 | `1.0`                  | Sampling rate (0.0–1.0)                |
+| `resourceAttributes` | `Record<string, string>` | —                      | Additional resource attributes         |
 
 #### Methods
 
-| Method | Description |
-|--------|-------------|
-| `init()` | Initialize the tracer provider and exporter |
-| `startSpan(name, options?)` | Create and return a new span |
-| `recordCostSpan(span)` | Create a span with Gen AI semantic convention attributes |
-| `getCurrentContext()` | Get the current propagation context |
-| `close()` | Shutdown — flushes pending spans |
+| Method                      | Description                                              |
+| --------------------------- | -------------------------------------------------------- |
+| `init()`                    | Initialize the tracer provider and exporter              |
+| `startSpan(name, options?)` | Create and return a new span                             |
+| `recordCostSpan(span)`      | Create a span with Gen AI semantic convention attributes |
+| `getCurrentContext()`       | Get the current propagation context                      |
+| `close()`                   | Shutdown — flushes pending spans                         |
 
 #### Gen AI Semantic Conventions
 
@@ -101,84 +105,88 @@ llm.cost.amount         → span.costUsd
 OpenTelemetry metrics with OTLP periodic export:
 
 ```typescript
-import { MetricsManager, type MetricsOptions } from "@reaatech/llm-cost-telemetry-observability";
+import { MetricsManager, type MetricsOptions } from '@reaatech/llm-cost-telemetry-observability';
 
 const metrics = new MetricsManager({
-  serviceName: "my-llm-app",
-  otlpEndpoint: "https://otlp.example.com/v1/metrics",
+  serviceName: 'my-llm-app',
+  otlpEndpoint: 'https://otlp.example.com/v1/metrics',
   exportIntervalMs: 60000,
 });
 ```
 
 #### `MetricsOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `serviceName` | `string` | `"llm-cost-telemetry"` | Service name for telemetry attribution |
-| `otlpEndpoint` | `string` | — | OTLP collector endpoint |
-| `exportIntervalMs` | `number` | `60000` | Metric export interval |
+| Property           | Type     | Default                | Description                            |
+| ------------------ | -------- | ---------------------- | -------------------------------------- |
+| `serviceName`      | `string` | `"llm-cost-telemetry"` | Service name for telemetry attribution |
+| `otlpEndpoint`     | `string` | —                      | OTLP collector endpoint                |
+| `exportIntervalMs` | `number` | `60000`                | Metric export interval                 |
 
 #### Instrument Types
 
-| Instrument | Type | Labels | Description |
-|------------|------|--------|-------------|
-| `gen_ai.client.token.use` | Counter | `provider`, `model`, `type` | Token usage (input/output) |
-| `gen_ai.client.operation.duration` | Histogram | `provider`, `model`, `tenant` | Cost amount in USD |
-| `gen_ai.client.operation.calls` | Counter | `provider`, `model`, `status` | API call count |
-| `gen_ai.client.operation.errors` | Counter | `provider`, `model` | Error count |
-| `llm.budget.utilization` | UpDownCounter | `tenant` | Budget utilization percentage |
+| Instrument                         | Type          | Labels                        | Description                   |
+| ---------------------------------- | ------------- | ----------------------------- | ----------------------------- |
+| `gen_ai.client.token.use`          | Counter       | `provider`, `model`, `type`   | Token usage (input/output)    |
+| `gen_ai.client.operation.duration` | Histogram     | `provider`, `model`, `tenant` | Cost amount in USD            |
+| `gen_ai.client.operation.calls`    | Counter       | `provider`, `model`, `status` | API call count                |
+| `gen_ai.client.operation.errors`   | Counter       | `provider`, `model`           | Error count                   |
+| `llm.budget.utilization`           | UpDownCounter | `tenant`                      | Budget utilization percentage |
 
 #### Methods
 
-| Method | Description |
-|--------|-------------|
-| `init()` | Initialize the meter provider and exporter |
-| `recordTokens(provider, model, type, tokens)` | Record token usage |
-| `recordCost(provider, model, tenant, costUsd)` | Record cost as a histogram |
-| `recordCall(provider, model, status)` | Record an API call |
-| `recordError(provider, model)` | Record an error |
-| `recordBudgetUtilization(tenant, percent)` | Record budget utilization |
-| `recordCostSpan(span)` | Convenience — records all metrics from a `CostSpan` |
-| `close()` | Shutdown — flushes pending metrics |
+| Method                                         | Description                                         |
+| ---------------------------------------------- | --------------------------------------------------- |
+| `init()`                                       | Initialize the meter provider and exporter          |
+| `recordTokens(provider, model, type, tokens)`  | Record token usage                                  |
+| `recordCost(provider, model, tenant, costUsd)` | Record cost as a histogram                          |
+| `recordCall(provider, model, status)`          | Record an API call                                  |
+| `recordError(provider, model)`                 | Record an error                                     |
+| `recordBudgetUtilization(tenant, percent)`     | Record budget utilization                           |
+| `recordCostSpan(span)`                         | Convenience — records all metrics from a `CostSpan` |
+| `close()`                                      | Shutdown — flushes pending metrics                  |
 
 ### `CostLogger` / `getLogger()`
 
 Structured logging with Pino and PII redaction:
 
 ```typescript
-import { CostLogger, getLogger, type LoggerOptions } from "@reaatech/llm-cost-telemetry-observability";
+import {
+  CostLogger,
+  getLogger,
+  type LoggerOptions,
+} from '@reaatech/llm-cost-telemetry-observability';
 
 // Pre-configured singleton
-const logger = getLogger({ name: "llm-cost" });
+const logger = getLogger({ name: 'llm-cost' });
 
 // Custom logger
 const logger = new CostLogger({
-  name: "llm-cost",
-  level: "debug",
+  name: 'llm-cost',
+  level: 'debug',
   redactPii: true,
 });
 ```
 
 #### `LoggerOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `name` | `string` | `"llm-cost-telemetry"` | Logger name |
-| `level` | `string` | `"info"` | Minimum log level |
-| `redactPii` | `boolean` | `true` | Enable API key / bearer token redaction |
+| Property    | Type      | Default                | Description                             |
+| ----------- | --------- | ---------------------- | --------------------------------------- |
+| `name`      | `string`  | `"llm-cost-telemetry"` | Logger name                             |
+| `level`     | `string`  | `"info"`               | Minimum log level                       |
+| `redactPii` | `boolean` | `true`                 | Enable API key / bearer token redaction |
 
 #### Methods
 
-| Method | Description |
-|--------|-------------|
-| `logCostSpan(span)` | Log a cost span at info level |
-| `logAggregation(record)` | Log an aggregated cost record |
-| `logBudgetAlert(tenant, status)` | Log a budget threshold alert |
-| `logExport(exporter, count, result)` | Log an export operation |
-| `logError(error, context?)` | Log an error with optional context |
-| `logInfo(msg, data?)` | Log at info level |
-| `logDebug(msg, data?)` | Log at debug level |
-| `logWarn(msg, data?)` | Log at warn level |
+| Method                               | Description                        |
+| ------------------------------------ | ---------------------------------- |
+| `logCostSpan(span)`                  | Log a cost span at info level      |
+| `logAggregation(record)`             | Log an aggregated cost record      |
+| `logBudgetAlert(tenant, status)`     | Log a budget threshold alert       |
+| `logExport(exporter, count, result)` | Log an export operation            |
+| `logError(error, context?)`          | Log an error with optional context |
+| `logInfo(msg, data?)`                | Log at info level                  |
+| `logDebug(msg, data?)`               | Log at debug level                 |
+| `logWarn(msg, data?)`                | Log at warn level                  |
 
 #### Log Format
 
@@ -207,10 +215,10 @@ Every cost event is logged as structured JSON:
 The logger automatically redacts secrets from log output:
 
 ```typescript
-logger.logInfo("Request", {
-  authorization: "Bearer sk-abc123xyz",
-  api_key: "secret-key-456",
-  model: "gpt-4",
+logger.logInfo('Request', {
+  authorization: 'Bearer sk-abc123xyz',
+  api_key: 'secret-key-456',
+  model: 'gpt-4',
 });
 // Logs: { authorization: "[REDACTED]", api_key: "[REDACTED]", model: "gpt-4" }
 ```

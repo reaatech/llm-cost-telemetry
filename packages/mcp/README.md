@@ -28,7 +28,7 @@ pnpm add @reaatech/llm-cost-telemetry-mcp @modelcontextprotocol/sdk
 ## Quick Start
 
 ```typescript
-import { createCostTelemetryServer } from "@reaatech/llm-cost-telemetry-mcp";
+import { createCostTelemetryServer } from '@reaatech/llm-cost-telemetry-mcp';
 
 const server = createCostTelemetryServer({
   onSpanFlush: (spans) => {
@@ -49,26 +49,28 @@ await server.connect(transport);
 Creates a fully configured MCP server with 10 tools across three layers.
 
 ```typescript
-import { createCostTelemetryServer, type MCPServerOptions } from "@reaatech/llm-cost-telemetry-mcp";
+import { createCostTelemetryServer, type MCPServerOptions } from '@reaatech/llm-cost-telemetry-mcp';
 
 const server = createCostTelemetryServer({
   collectorOptions: { maxBufferSize: 1000, flushIntervalMs: 60000 },
-  aggregatorOptions: { dimensions: ["tenant", "feature", "route"] },
+  aggregatorOptions: { dimensions: ['tenant', 'feature', 'route'] },
   budgetConfig: {
-    tenants: { "acme-corp": { daily: 100, monthly: 2000 } },
+    tenants: { 'acme-corp': { daily: 100, monthly: 2000 } },
   },
-  onSpanFlush: (spans) => { /* forward to exporters */ },
+  onSpanFlush: (spans) => {
+    /* forward to exporters */
+  },
 });
 ```
 
 #### `MCPServerOptions`
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `collectorOptions` | `CollectorOptions` | Buffer size and flush interval |
-| `aggregatorOptions` | `AggregatorOptions` | Aggregation dimensions and time windows |
-| `budgetConfig` | `BudgetConfig` | Budget limits and alert thresholds |
-| `onSpanFlush` | `(spans: CostSpan[]) => void` | Callback when spans are flushed |
+| Property            | Type                          | Description                             |
+| ------------------- | ----------------------------- | --------------------------------------- |
+| `collectorOptions`  | `CollectorOptions`            | Buffer size and flush interval          |
+| `aggregatorOptions` | `AggregatorOptions`           | Aggregation dimensions and time windows |
+| `budgetConfig`      | `BudgetConfig`                | Budget limits and alert thresholds      |
+| `onSpanFlush`       | `(spans: CostSpan[]) => void` | Callback when spans are flushed         |
 
 ### Three-Layer Tool Architecture
 
@@ -76,11 +78,11 @@ const server = createCostTelemetryServer({
 
 Fast, stateless operations for recording individual cost spans:
 
-| Tool | Input | Output | Description |
-|------|-------|--------|-------------|
-| `cost.span.record` | `{ provider, model, tokens, cost, tenant?, feature? }` | `{ span_id }` | Record a cost span |
-| `cost.span.get` | `{ span_id }` | `{ span }` | Retrieve a span by ID |
-| `cost.span.flush` | `{}` | `{ flushed }` | Flush buffered spans |
+| Tool               | Input                                                  | Output        | Description           |
+| ------------------ | ------------------------------------------------------ | ------------- | --------------------- |
+| `cost.span.record` | `{ provider, model, tokens, cost, tenant?, feature? }` | `{ span_id }` | Record a cost span    |
+| `cost.span.get`    | `{ span_id }`                                          | `{ span }`    | Retrieve a span by ID |
+| `cost.span.flush`  | `{}`                                                   | `{ flushed }` | Flush buffered spans  |
 
 **Example: Record a cost span via MCP tool call**
 
@@ -104,12 +106,12 @@ On flush, the server automatically calls `calculateCost()` to fill in `costUsd` 
 
 Stateful operations for cost aggregation by dimensions:
 
-| Tool | Input | Output | Description |
-|------|-------|--------|-------------|
-| `cost.aggregate.by_tenant` | `{ tenant, period? }` | `{ costs }` | Get costs by tenant |
-| `cost.aggregate.by_feature` | `{ feature, period? }` | `{ costs }` | Get costs by feature |
-| `cost.aggregate.by_route` | `{ route, period? }` | `{ costs }` | Get costs by route |
-| `cost.aggregate.summary` | `{ period?, groupBy? }` | `{ summary }` | Get cost summary |
+| Tool                        | Input                   | Output        | Description          |
+| --------------------------- | ----------------------- | ------------- | -------------------- |
+| `cost.aggregate.by_tenant`  | `{ tenant, period? }`   | `{ costs }`   | Get costs by tenant  |
+| `cost.aggregate.by_feature` | `{ feature, period? }`  | `{ costs }`   | Get costs by feature |
+| `cost.aggregate.by_route`   | `{ route, period? }`    | `{ costs }`   | Get costs by route   |
+| `cost.aggregate.summary`    | `{ period?, groupBy? }` | `{ summary }` | Get cost summary     |
 
 **Example: Query costs by tenant**
 
@@ -127,11 +129,11 @@ Stateful operations for cost aggregation by dimensions:
 
 Opinionated operations for budget enforcement:
 
-| Tool | Input | Output | Description |
-|------|-------|--------|-------------|
-| `cost.budget.check` | `{ tenant, estimatedCost }` | `{ withinBudget, percentage }` | Check budget status |
-| `cost.budget.set` | `{ tenant, limits }` | `{ success }` | Set budget limits |
-| `cost.budget.alert` | `{ threshold, action }` | `{ success }` | Configure alert thresholds |
+| Tool                | Input                       | Output                         | Description                |
+| ------------------- | --------------------------- | ------------------------------ | -------------------------- |
+| `cost.budget.check` | `{ tenant, estimatedCost }` | `{ withinBudget, percentage }` | Check budget status        |
+| `cost.budget.set`   | `{ tenant, limits }`        | `{ success }`                  | Set budget limits          |
+| `cost.budget.alert` | `{ threshold, action }`     | `{ success }`                  | Configure alert thresholds |
 
 **Example: Check budget before API call**
 
@@ -140,7 +142,7 @@ Opinionated operations for budget enforcement:
   "name": "cost.budget.check",
   "arguments": {
     "tenant": "acme-corp",
-    "estimatedCost": 5.00
+    "estimatedCost": 5.0
   }
 }
 ```
@@ -152,8 +154,8 @@ Returns `{ withinBudget: true, dailyPercentage: 42, monthlyPercentage: 3, trigge
 ### Integration with MCP Clients
 
 ```typescript
-import { createCostTelemetryServer } from "@reaatech/llm-cost-telemetry-mcp";
-import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
+import { createCostTelemetryServer } from '@reaatech/llm-cost-telemetry-mcp';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 
 const server = createCostTelemetryServer({
   onSpanFlush: (spans) => {
@@ -170,8 +172,8 @@ await server.connect(transport);
 ```typescript
 const server = createCostTelemetryServer({
   aggregatorOptions: {
-    dimensions: ["tenant", "feature", "route", "provider", "model"],
-    timeWindows: ["hour", "day", "week", "month"],
+    dimensions: ['tenant', 'feature', 'route', 'provider', 'model'],
+    timeWindows: ['hour', 'day', 'week', 'month'],
   },
 });
 ```

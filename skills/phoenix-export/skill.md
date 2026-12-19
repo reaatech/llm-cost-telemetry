@@ -24,21 +24,21 @@ const exporter = new PhoenixExporter({
   // Labels applied to all entries
   defaultLabels: {
     service: 'llm-cost-telemetry',
-    environment: 'production'
+    environment: 'production',
   },
   // Batch settings
   batchSize: 100,
   flushInterval: 30000,
   // Optional: Basic auth for Loki
   username: process.env.LOKI_USERNAME,
-  password: process.env.LOKI_PASSWORD
+  password: process.env.LOKI_PASSWORD,
 });
 ```
 
 ### Export Cost Metrics
 
 ```typescript
-import { CostAggregator } from '@reaatech/llm-cost-telemetry-aggregation'
+import { CostAggregator } from '@reaatech/llm-cost-telemetry-aggregation';
 import { PhoenixExporter } from '@reaatech/llm-cost-telemetry-exporters';
 
 const aggregator = new CostAggregator();
@@ -98,7 +98,7 @@ sum_over_time({service="llm-cost-telemetry"} | json | cost_usd [24h])
 ### Docker Compose Setup
 
 ```yaml
-version: '3'
+version: "3"
 services:
   loki:
     image: grafana/loki:latest
@@ -118,22 +118,22 @@ services:
 
 ## Key Metrics
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `cost_usd` | float | Cost in USD |
-| `input_tokens` | int | Input token count |
-| `output_tokens` | int | Output token count |
-| `api_calls` | int | Number of API calls |
+| Field           | Type  | Description         |
+| --------------- | ----- | ------------------- |
+| `cost_usd`      | float | Cost in USD         |
+| `input_tokens`  | int   | Input token count   |
+| `output_tokens` | int   | Output token count  |
+| `api_calls`     | int   | Number of API calls |
 
 ## Labels
 
-| Label | Description | Example |
-|-------|-------------|---------|
-| `tenant` | Tenant identifier | `acme-corp` |
-| `feature` | Feature name | `chat-support` |
-| `provider` | LLM provider | `openai` |
-| `service` | Service name | `llm-cost-telemetry` |
-| `environment` | Environment | `production` |
+| Label         | Description       | Example              |
+| ------------- | ----------------- | -------------------- |
+| `tenant`      | Tenant identifier | `acme-corp`          |
+| `feature`     | Feature name      | `chat-support`       |
+| `provider`    | LLM provider      | `openai`             |
+| `service`     | Service name      | `llm-cost-telemetry` |
+| `environment` | Environment       | `production`         |
 
 ## Best Practices
 
@@ -178,7 +178,7 @@ schema_config:
         period: 24h
 
 limits_config:
-  retention_period: 720h  # 30 days
+  retention_period: 720h # 30 days
   max_label_name_length: 1024
   max_label_value_length: 2048
   max_line_size: 256kb

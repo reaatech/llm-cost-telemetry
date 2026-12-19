@@ -37,24 +37,18 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
+    "@aws-sdk/client-cloudwatch": "^3.1194.0",
+    "@google-cloud/monitoring": "^5.4.0",
     "@reaatech/llm-cost-telemetry": "workspace:*",
     "@reaatech/llm-cost-telemetry-observability": "workspace:*"
   },
-  "peerDependencies": {
-    "@aws-sdk/client-cloudwatch": "^3.500.0",
-    "@google-cloud/monitoring": "^5.3.1"
-  },
-  "peerDependenciesMeta": {
-    "@aws-sdk/client-cloudwatch": {
-      "optional": true
-    },
-    "@google-cloud/monitoring": {
-      "optional": true
-    }
-  },
   "devDependencies": {
-    "tsup": "^8.4.0",
-    "typescript": "^6.0.3",
-    "vitest": "^3.1.1"
+    "tsup": "^9.0.0",
+    "typescript": "npm:@typescript/typescript6@6.0.2",
+    "vitest": "^5.1.2"
+  },
+  "engines": {
+    "node": ">=22.18.0",
+    "pnpm": ">=12.30.1"
   }
 }

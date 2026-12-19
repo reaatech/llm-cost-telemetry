@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.8-blue)](https://www.typescriptlang.org/)
 
-> Production-ready LLM cost telemetry for tracking, aggregating, and exporting costs across OpenAI, Anthropic, and Google models — with multi-tenant aggregation, budget enforcement, and MCP integration.
+> Production-ready LLM cost telemetry for tracking, aggregating, and exporting costs across OpenAI, Anthropic, Google, and Perplexity models — with multi-tenant aggregation, budget enforcement, and MCP integration.
 
 This monorepo provides provider SDK wrappers, a cost calculation engine, aggregation and budget management, OpenTelemetry observability, cloud exporters, an MCP server, and a CLI — all designed for production LLM cost operations.
 
@@ -76,18 +76,18 @@ pnpm lint
 ### Wrap Your Provider SDK
 
 ```typescript
-import { wrapOpenAI } from "@reaatech/llm-cost-telemetry-providers";
-import OpenAI from "openai";
+import { wrapOpenAI } from '@reaatech/llm-cost-telemetry-providers';
+import OpenAI from 'openai';
 
 const client = wrapOpenAI(new OpenAI({ apiKey: process.env.OPENAI_API_KEY }));
 
 const response = await client.chat.completions.create({
-  model: "gpt-4",
-  messages: [{ role: "user", content: "Hello!" }],
+  model: 'gpt-4',
+  messages: [{ role: 'user', content: 'Hello!' }],
   telemetry: {
-    tenant: "acme-corp",
-    feature: "chat-support",
-    route: "/api/chat",
+    tenant: 'acme-corp',
+    feature: 'chat-support',
+    route: '/api/chat',
   },
 });
 ```
@@ -95,18 +95,18 @@ const response = await client.chat.completions.create({
 ### Calculate and Aggregate Costs
 
 ```typescript
-import { calculateCost } from "@reaatech/llm-cost-telemetry-calculator";
-import { CostCollector, CostAggregator } from "@reaatech/llm-cost-telemetry-aggregation";
+import { calculateCost } from '@reaatech/llm-cost-telemetry-calculator';
+import { CostCollector, CostAggregator } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const { costUsd, breakdown } = calculateCost({
-  provider: "openai",
-  model: "gpt-4",
+  provider: 'openai',
+  model: 'gpt-4',
   inputTokens: 150,
   outputTokens: 45,
 });
 
 const collector = new CostCollector();
-const aggregator = new CostAggregator({ dimensions: ["tenant"] });
+const aggregator = new CostAggregator({ dimensions: ['tenant'] });
 
 collector.onFlush = (spans) => spans.forEach((s) => aggregator.add(s));
 ```
@@ -114,13 +114,13 @@ collector.onFlush = (spans) => spans.forEach((s) => aggregator.add(s));
 ### Check Budget Before API Calls
 
 ```typescript
-import { BudgetManager } from "@reaatech/llm-cost-telemetry-aggregation";
+import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const budget = new BudgetManager({
-  tenants: { "acme-corp": { daily: 100, monthly: 2000 } },
+  tenants: { 'acme-corp': { daily: 100, monthly: 2000 } },
 });
 
-const status = await budget.check({ tenant: "acme-corp", estimatedCost: 5.00 });
+const status = await budget.check({ tenant: 'acme-corp', estimatedCost: 5.0 });
 
 if (!status.withinBudget) {
   throw new Error(`Budget exhausted: ${status.dailyPercentage}% used`);
@@ -130,11 +130,11 @@ if (!status.withinBudget) {
 ### Export to CloudWatch
 
 ```typescript
-import { CloudWatchExporter } from "@reaatech/llm-cost-telemetry-exporters";
+import { CloudWatchExporter } from '@reaatech/llm-cost-telemetry-exporters';
 
 const exporter = new CloudWatchExporter({
-  region: "us-east-1",
-  namespace: "LLM/Costs",
+  region: 'us-east-1',
+  namespace: 'LLM/Costs',
   emfEnabled: true,
 });
 
@@ -143,24 +143,24 @@ await exporter.exportSpans(spans);
 
 ## Packages
 
-| Package | Description |
-|---------|-------------|
-| [`@reaatech/llm-cost-telemetry`](./packages/core) | Core types, Zod schemas, utilities, and configuration |
-| [`@reaatech/llm-cost-telemetry-calculator`](./packages/calculator) | Cost calculation engine with pricing, token counting, and estimation |
-| [`@reaatech/llm-cost-telemetry-providers`](./packages/providers) | Provider SDK wrappers for OpenAI, Anthropic, and Google |
-| [`@reaatech/llm-cost-telemetry-aggregation`](./packages/aggregation) | Span collection, multi-dimensional aggregation, and budget enforcement |
-| [`@reaatech/llm-cost-telemetry-observability`](./packages/observability) | OpenTelemetry tracing, metrics, and Pino-based structured logging |
-| [`@reaatech/llm-cost-telemetry-exporters`](./packages/exporters) | CloudWatch, Cloud Monitoring, and Loki/Phoenix exporters |
-| [`@reaatech/llm-cost-telemetry-mcp`](./packages/mcp) | MCP server with three-layer cost telemetry tools |
-| [`@reaatech/llm-cost-telemetry-cli`](./packages/cli) | CLI for cost reports, budget checks, and export triggering |
+| Package                                                                  | Description                                                            |
+| ------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| [`@reaatech/llm-cost-telemetry`](./packages/core)                        | Core types, Zod schemas, utilities, and configuration                  |
+| [`@reaatech/llm-cost-telemetry-calculator`](./packages/calculator)       | Cost calculation engine with pricing, token counting, and estimation   |
+| [`@reaatech/llm-cost-telemetry-providers`](./packages/providers)         | Provider SDK wrappers for OpenAI, Anthropic, and Google                |
+| [`@reaatech/llm-cost-telemetry-aggregation`](./packages/aggregation)     | Span collection, multi-dimensional aggregation, and budget enforcement |
+| [`@reaatech/llm-cost-telemetry-observability`](./packages/observability) | OpenTelemetry tracing, metrics, and Pino-based structured logging      |
+| [`@reaatech/llm-cost-telemetry-exporters`](./packages/exporters)         | CloudWatch, Cloud Monitoring, and Loki/Phoenix exporters               |
+| [`@reaatech/llm-cost-telemetry-mcp`](./packages/mcp)                     | MCP server with three-layer cost telemetry tools                       |
+| [`@reaatech/llm-cost-telemetry-cli`](./packages/cli)                     | CLI for cost reports, budget checks, and export triggering             |
 
 ## Provider Support
 
-| Provider | Models | Cache Support |
-|----------|--------|---------------|
-| OpenAI | GPT-4, GPT-4 Turbo, GPT-4o, GPT-3.5 Turbo | No |
-| Anthropic | Claude Opus, Sonnet, Haiku | Yes (prompt caching) |
-| Google | Gemini Pro, Gemini 1.5 | No |
+| Provider  | Models                                    | Cache Support        |
+| --------- | ----------------------------------------- | -------------------- |
+| OpenAI    | GPT-4, GPT-4 Turbo, GPT-4o, GPT-3.5 Turbo | No                   |
+| Anthropic | Claude Opus, Sonnet, Haiku                | Yes (prompt caching) |
+| Google    | Gemini Pro, Gemini 1.5                    | No                   |
 
 ## CLI Reference
 

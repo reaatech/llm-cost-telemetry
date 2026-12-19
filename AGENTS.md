@@ -1,4 +1,5 @@
 ---
+
 agent_id: "llm-cost-telemetry"
 display_name: "LLM Cost Telemetry"
 version: "0.1.0"
@@ -84,16 +85,16 @@ llm-cost-telemetry/
 
 ## Key Components
 
-| Component | Package | Purpose |
-|-----------|---------|---------|
-| **Core Types** | `@reaatech/llm-cost-telemetry` | Domain types, Zod schemas, utilities, configuration loaders |
-| **Cost Calculator** | `@reaatech/llm-cost-telemetry-calculator` | Pricing lookup, token counting, cost estimation |
-| **Provider Wrappers** | `@reaatech/llm-cost-telemetry-providers` | Wrap OpenAI, Anthropic, Google SDKs |
-| **Aggregation** | `@reaatech/llm-cost-telemetry-aggregation` | Collect, aggregate, and enforce budgets |
-| **Observability** | `@reaatech/llm-cost-telemetry-observability` | OTel tracing, metrics, Pino logging |
-| **Exporters** | `@reaatech/llm-cost-telemetry-exporters` | CloudWatch, Cloud Monitoring, Loki/Phoenix |
-| **MCP Server** | `@reaatech/llm-cost-telemetry-mcp` | Three-layer MCP tools for agent integration |
-| **CLI** | `@reaatech/llm-cost-telemetry-cli` | Command-line reports, budget checks, exports |
+| Component             | Package                                      | Purpose                                                     |
+| --------------------- | -------------------------------------------- | ----------------------------------------------------------- |
+| **Core Types**        | `@reaatech/llm-cost-telemetry`               | Domain types, Zod schemas, utilities, configuration loaders |
+| **Cost Calculator**   | `@reaatech/llm-cost-telemetry-calculator`    | Pricing lookup, token counting, cost estimation             |
+| **Provider Wrappers** | `@reaatech/llm-cost-telemetry-providers`     | Wrap OpenAI, Anthropic, Google SDKs                         |
+| **Aggregation**       | `@reaatech/llm-cost-telemetry-aggregation`   | Collect, aggregate, and enforce budgets                     |
+| **Observability**     | `@reaatech/llm-cost-telemetry-observability` | OTel tracing, metrics, Pino logging                         |
+| **Exporters**         | `@reaatech/llm-cost-telemetry-exporters`     | CloudWatch, Cloud Monitoring, Loki/Phoenix                  |
+| **MCP Server**        | `@reaatech/llm-cost-telemetry-mcp`           | Three-layer MCP tools for agent integration                 |
+| **CLI**               | `@reaatech/llm-cost-telemetry-cli`           | Command-line reports, budget checks, exports                |
 
 ---
 
@@ -105,11 +106,11 @@ The `@reaatech/llm-cost-telemetry-mcp` package exposes three distinct tool group
 
 Fast, stateless operations for recording individual cost spans:
 
-| Tool | Input | Output | Use Case |
-|------|-------|--------|----------|
-| `cost.span.record` | `{ provider, model, tokens, cost }` | `{ span_id }` | Record a cost span |
-| `cost.span.get` | `{ span_id }` | `{ span }` | Retrieve span by ID |
-| `cost.span.flush` | `{}` | `{ flushed }` | Flush buffered spans |
+| Tool               | Input                               | Output        | Use Case             |
+| ------------------ | ----------------------------------- | ------------- | -------------------- |
+| `cost.span.record` | `{ provider, model, tokens, cost }` | `{ span_id }` | Record a cost span   |
+| `cost.span.get`    | `{ span_id }`                       | `{ span }`    | Retrieve span by ID  |
+| `cost.span.flush`  | `{}`                                | `{ flushed }` | Flush buffered spans |
 
 **Example: Record a cost span**
 
@@ -132,12 +133,12 @@ Fast, stateless operations for recording individual cost spans:
 
 Stateful operations for cost aggregation by dimensions:
 
-| Tool | Input | Output | Use Case |
-|------|-------|--------|----------|
-| `cost.aggregate.by_tenant` | `{ tenant, period }` | `{ costs }` | Get costs by tenant |
-| `cost.aggregate.by_feature` | `{ feature, period }` | `{ costs }` | Get costs by feature |
-| `cost.aggregate.by_route` | `{ route, period }` | `{ costs }` | Get costs by route |
-| `cost.aggregate.summary` | `{ period, groupBy }` | `{ summary }` | Get cost summary |
+| Tool                        | Input                 | Output        | Use Case             |
+| --------------------------- | --------------------- | ------------- | -------------------- |
+| `cost.aggregate.by_tenant`  | `{ tenant, period }`  | `{ costs }`   | Get costs by tenant  |
+| `cost.aggregate.by_feature` | `{ feature, period }` | `{ costs }`   | Get costs by feature |
+| `cost.aggregate.by_route`   | `{ route, period }`   | `{ costs }`   | Get costs by route   |
+| `cost.aggregate.summary`    | `{ period, groupBy }` | `{ summary }` | Get cost summary     |
 
 **Example: Get costs by tenant**
 
@@ -155,11 +156,11 @@ Stateful operations for cost aggregation by dimensions:
 
 Opinionated operations for budget enforcement:
 
-| Tool | Input | Output | Use Case |
-|------|-------|--------|----------|
+| Tool                | Input                       | Output                         | Use Case            |
+| ------------------- | --------------------------- | ------------------------------ | ------------------- |
 | `cost.budget.check` | `{ tenant, estimatedCost }` | `{ withinBudget, percentage }` | Check budget status |
-| `cost.budget.set` | `{ tenant, limits }` | `{ success }` | Set budget limits |
-| `cost.budget.alert` | `{ threshold, action }` | `{ success }` | Configure alerts |
+| `cost.budget.set`   | `{ tenant, limits }`        | `{ success }`                  | Set budget limits   |
+| `cost.budget.alert` | `{ threshold, action }`     | `{ success }`                  | Configure alerts    |
 
 **Example: Check budget before API call**
 
@@ -168,7 +169,7 @@ Opinionated operations for budget enforcement:
   "name": "cost.budget.check",
   "arguments": {
     "tenant": "acme-corp",
-    "estimatedCost": 5.00
+    "estimatedCost": 5.0
   }
 }
 ```
@@ -191,8 +192,8 @@ const response = await client.chat.completions.create({
   telemetry: {
     tenant: 'acme-corp',
     feature: 'chat-support',
-    route: '/api/chat'
-  }
+    route: '/api/chat',
+  },
 });
 ```
 
@@ -211,8 +212,8 @@ const response = await client.messages.create({
   system: 'You are a helpful assistant.',
   telemetry: {
     tenant: 'acme-corp',
-    feature: 'chat-support'
-  }
+    feature: 'chat-support',
+  },
 });
 ```
 
@@ -229,8 +230,8 @@ const model = genAI.getGenerativeModel({ model: 'gemini-pro' });
 const response = await model.generateContent('Hello!', {
   telemetry: {
     tenant: 'acme-corp',
-    feature: 'chat-support'
-  }
+    feature: 'chat-support',
+  },
 });
 ```
 
@@ -245,7 +246,7 @@ import { CostAggregator } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const aggregator = new CostAggregator({
   dimensions: ['tenant', 'feature', 'route'],
-  timeWindows: ['minute', 'hour', 'day']
+  timeWindows: ['minute', 'hour', 'day'],
 });
 ```
 
@@ -258,7 +259,7 @@ const aggregator = new CostAggregator();
 
 const summary = aggregator.getSummary({
   period: 'month',
-  groupBy: ['tenant', 'feature']
+  groupBy: ['tenant', 'feature'],
 });
 
 console.log('Cost Summary:');
@@ -276,18 +277,18 @@ import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const budgetManager = new BudgetManager({
   global: {
-    daily: 500.00,
-    monthly: 10000.00
+    daily: 500.0,
+    monthly: 10000.0,
   },
   tenants: {
-    'acme-corp': { daily: 100.00, monthly: 2000.00 },
-    'startup-inc': { daily: 50.00, monthly: 1000.00 }
+    'acme-corp': { daily: 100.0, monthly: 2000.0 },
+    'startup-inc': { daily: 50.0, monthly: 1000.0 },
   },
   alerts: [
     { threshold: 0.5, action: 'log' },
     { threshold: 0.75, action: 'notify' },
-    { threshold: 0.9, action: 'block' }
-  ]
+    { threshold: 0.9, action: 'block' },
+  ],
 });
 ```
 
@@ -297,12 +298,12 @@ const budgetManager = new BudgetManager({
 import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const budgetManager = new BudgetManager({
-  tenants: { 'acme-corp': { daily: 100.00 } }
+  tenants: { 'acme-corp': { daily: 100.0 } },
 });
 
 const status = await budgetManager.check({
   tenant: 'acme-corp',
-  estimatedCost: 5.00
+  estimatedCost: 5.0,
 });
 
 if (!status.withinBudget) {
@@ -324,7 +325,7 @@ const exporter = new CloudWatchExporter({
   region: 'us-east-1',
   namespace: 'LLM/Costs',
   emfEnabled: true,
-  logGroupName: '/aws/llm/costs'
+  logGroupName: '/aws/llm/costs',
 });
 ```
 
@@ -336,7 +337,7 @@ import { CloudMonitoringExporter } from '@reaatech/llm-cost-telemetry-exporters'
 const exporter = new CloudMonitoringExporter({
   projectId: 'my-gcp-project',
   metricTypePrefix: 'custom.googleapis.com/llm',
-  resourceType: 'gce_instance'
+  resourceType: 'gce_instance',
 });
 ```
 
@@ -349,8 +350,8 @@ const exporter = new PhoenixExporter({
   host: 'http://loki:3100',
   defaultLabels: {
     service: 'llm-cost-telemetry',
-    environment: 'production'
-  }
+    environment: 'production',
+  },
 });
 ```
 
@@ -426,12 +427,12 @@ Every cost event is logged via `@reaatech/llm-cost-telemetry-observability`:
 
 ### OpenTelemetry Metrics
 
-| Metric | Type | Labels | Description |
-|--------|------|--------|-------------|
-| `gen_ai.client.token.use` | Counter | `provider`, `model`, `type` | Token usage |
-| `gen_ai.client.operation.duration` | Histogram | `provider`, `model`, `tenant` | Cost in USD |
-| `gen_ai.client.operation.calls` | Counter | `provider`, `model`, `status` | API calls |
-| `llm.budget.utilization` | UpDownCounter | `tenant` | Budget usage % |
+| Metric                             | Type          | Labels                        | Description    |
+| ---------------------------------- | ------------- | ----------------------------- | -------------- |
+| `gen_ai.client.token.use`          | Counter       | `provider`, `model`, `type`   | Token usage    |
+| `gen_ai.client.operation.duration` | Histogram     | `provider`, `model`, `tenant` | Cost in USD    |
+| `gen_ai.client.operation.calls`    | Counter       | `provider`, `model`, `status` | API calls      |
+| `llm.budget.utilization`           | UpDownCounter | `tenant`                      | Budget usage % |
 
 ---
 

@@ -35,16 +35,16 @@ pnpm add @google-cloud/monitoring    # for CloudMonitoringExporter
 ## Quick Start
 
 ```typescript
-import { CloudWatchExporter, PhoenixExporter } from "@reaatech/llm-cost-telemetry-exporters";
+import { CloudWatchExporter, PhoenixExporter } from '@reaatech/llm-cost-telemetry-exporters';
 
 const cw = new CloudWatchExporter({
-  region: "us-east-1",
-  namespace: "LLM/Costs",
+  region: 'us-east-1',
+  namespace: 'LLM/Costs',
 });
 
 const phoenix = new PhoenixExporter({
-  host: "http://loki:3100",
-  defaultLabels: { service: "llm-cost-telemetry" },
+  host: 'http://loki:3100',
+  defaultLabels: { service: 'llm-cost-telemetry' },
 });
 
 await cw.exportSpans(spans);
@@ -58,25 +58,25 @@ await phoenix.exportRecords(records);
 Abstract base class shared by all exporters:
 
 ```typescript
-import { BaseExporter, type ExportResult } from "@reaatech/llm-cost-telemetry-exporters";
+import { BaseExporter, type ExportResult } from '@reaatech/llm-cost-telemetry-exporters';
 ```
 
 #### Methods
 
-| Method | Description |
-|--------|-------------|
-| `exportSpans(spans)` | Export individual cost spans |
+| Method                   | Description                    |
+| ------------------------ | ------------------------------ |
+| `exportSpans(spans)`     | Export individual cost spans   |
 | `exportRecords(records)` | Export aggregated cost records |
-| `exportWithRetry(fn)` | Wrap with exponential backoff |
-| `healthCheck()` | Check exporter connectivity |
-| `close()` | Graceful shutdown |
+| `exportWithRetry(fn)`    | Wrap with exponential backoff  |
+| `healthCheck()`          | Check exporter connectivity    |
+| `close()`                | Graceful shutdown              |
 
 #### Properties
 
-| Property | Type | Description |
-|----------|------|-------------|
+| Property    | Type      | Description                    |
+| ----------- | --------- | ------------------------------ |
 | `isEnabled` | `boolean` | Whether the exporter is active |
-| `batchSize` | `number` | Max items per batch |
+| `batchSize` | `number`  | Max items per batch            |
 
 ### `CloudWatchExporter`
 
@@ -86,15 +86,15 @@ Publishes to AWS CloudWatch using `PutMetricData`:
 import {
   CloudWatchExporter,
   type CloudWatchExporterOptions,
-} from "@reaatech/llm-cost-telemetry-exporters";
+} from '@reaatech/llm-cost-telemetry-exporters';
 
 const exporter = new CloudWatchExporter({
-  type: "cloudwatch",
+  type: 'cloudwatch',
   enabled: true,
-  region: "us-east-1",
-  namespace: "LLM/Costs",
+  region: 'us-east-1',
+  namespace: 'LLM/Costs',
   emfEnabled: true,
-  logGroupName: "/aws/llm/costs",
+  logGroupName: '/aws/llm/costs',
   batchSize: 20,
   flushInterval: 60000,
 });
@@ -102,20 +102,20 @@ const exporter = new CloudWatchExporter({
 
 #### `CloudWatchExporterOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `region` | `string` | `"us-east-1"` | AWS region |
-| `namespace` | `string` | `"LLM/Costs"` | CloudWatch metric namespace |
-| `emfEnabled` | `boolean` | `true` | Enable Embedded Metric Format |
-| `logGroupName` | `string` | `"/aws/llm/costs"` | EMF log group name |
-| `batchSize` | `number` | `20` | Max metrics per `PutMetricData` call |
-| `flushInterval` | `number` | `60000` | Auto-flush interval in ms |
+| Property        | Type      | Default            | Description                          |
+| --------------- | --------- | ------------------ | ------------------------------------ |
+| `region`        | `string`  | `"us-east-1"`      | AWS region                           |
+| `namespace`     | `string`  | `"LLM/Costs"`      | CloudWatch metric namespace          |
+| `emfEnabled`    | `boolean` | `true`             | Enable Embedded Metric Format        |
+| `logGroupName`  | `string`  | `"/aws/llm/costs"` | EMF log group name                   |
+| `batchSize`     | `number`  | `20`               | Max metrics per `PutMetricData` call |
+| `flushInterval` | `number`  | `60000`            | Auto-flush interval in ms            |
 
 #### Published Metrics
 
-| Metric | Dimensions |
-|--------|-----------|
-| `LLMCost` | Provider, Model, Tenant, Feature, Route |
+| Metric              | Dimensions                              |
+| ------------------- | --------------------------------------- |
+| `LLMCost`           | Provider, Model, Tenant, Feature, Route |
 | `LLMAggregatedCost` | Provider, Model, Tenant, Feature, Route |
 
 ### `CloudMonitoringExporter`
@@ -126,14 +126,14 @@ Publishes to GCP Cloud Monitoring as custom metrics:
 import {
   CloudMonitoringExporter,
   type CloudMonitoringExporterOptions,
-} from "@reaatech/llm-cost-telemetry-exporters";
+} from '@reaatech/llm-cost-telemetry-exporters';
 
 const exporter = new CloudMonitoringExporter({
-  type: "cloud-monitoring",
+  type: 'cloud-monitoring',
   enabled: true,
-  projectId: "my-gcp-project",
-  metricTypePrefix: "custom.googleapis.com/llm",
-  resourceType: "gce_instance",
+  projectId: 'my-gcp-project',
+  metricTypePrefix: 'custom.googleapis.com/llm',
+  resourceType: 'gce_instance',
   batchSize: 200,
   flushInterval: 60000,
 });
@@ -141,19 +141,19 @@ const exporter = new CloudMonitoringExporter({
 
 #### `CloudMonitoringExporterOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `projectId` | `string` | (required) | GCP project ID |
-| `metricTypePrefix` | `string` | `"custom.googleapis.com/llm"` | Metric type prefix |
-| `resourceType` | `string` | `"gce_instance"` | Monitored resource type |
-| `batchSize` | `number` | `200` | Max time series per request |
-| `flushInterval` | `number` | `60000` | Auto-flush interval in ms |
+| Property           | Type     | Default                       | Description                 |
+| ------------------ | -------- | ----------------------------- | --------------------------- |
+| `projectId`        | `string` | (required)                    | GCP project ID              |
+| `metricTypePrefix` | `string` | `"custom.googleapis.com/llm"` | Metric type prefix          |
+| `resourceType`     | `string` | `"gce_instance"`              | Monitored resource type     |
+| `batchSize`        | `number` | `200`                         | Max time series per request |
+| `flushInterval`    | `number` | `60000`                       | Auto-flush interval in ms   |
 
 #### Published Time Series
 
-| Metric | Type |
-|--------|------|
-| `custom.googleapis.com/llm/cost` | GAUGE, DOUBLE |
+| Metric                                      | Type          |
+| ------------------------------------------- | ------------- |
+| `custom.googleapis.com/llm/cost`            | GAUGE, DOUBLE |
 | `custom.googleapis.com/llm/aggregated_cost` | GAUGE, DOUBLE |
 
 ### `PhoenixExporter`
@@ -164,18 +164,18 @@ Pushes JSON-line logs to Grafana Loki:
 import {
   PhoenixExporter,
   type PhoenixExporterOptions,
-} from "@reaatech/llm-cost-telemetry-exporters";
+} from '@reaatech/llm-cost-telemetry-exporters';
 
 const exporter = new PhoenixExporter({
-  type: "phoenix",
+  type: 'phoenix',
   enabled: true,
-  host: "http://loki:3100",
+  host: 'http://loki:3100',
   defaultLabels: {
-    service: "llm-cost-telemetry",
-    environment: "production",
+    service: 'llm-cost-telemetry',
+    environment: 'production',
   },
-  username: "loki-user",       // optional
-  password: "loki-pass",       // optional
+  username: 'loki-user', // optional
+  password: 'loki-pass', // optional
   batchSize: 100,
   flushInterval: 30000,
 });
@@ -183,14 +183,14 @@ const exporter = new PhoenixExporter({
 
 #### `PhoenixExporterOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `host` | `string` | `"http://localhost:3100"` | Loki push endpoint |
+| Property        | Type                     | Default                    | Description                |
+| --------------- | ------------------------ | -------------------------- | -------------------------- |
+| `host`          | `string`                 | `"http://localhost:3100"`  | Loki push endpoint         |
 | `defaultLabels` | `Record<string, string>` | `{ service, environment }` | Default Loki stream labels |
-| `username` | `string` | — | Basic auth username |
-| `password` | `string` | — | Basic auth password |
-| `batchSize` | `number` | `100` | Max entries per push |
-| `flushInterval` | `number` | `30000` | Auto-flush interval in ms |
+| `username`      | `string`                 | —                          | Basic auth username        |
+| `password`      | `string`                 | —                          | Basic auth password        |
+| `batchSize`     | `number`                 | `100`                      | Max entries per push       |
+| `flushInterval` | `number`                 | `30000`                    | Auto-flush interval in ms  |
 
 #### Push Endpoint
 
@@ -205,11 +205,11 @@ import {
   CloudWatchExporter,
   CloudMonitoringExporter,
   PhoenixExporter,
-} from "@reaatech/llm-cost-telemetry-exporters";
+} from '@reaatech/llm-cost-telemetry-exporters';
 
 const exporters = [
-  new CloudWatchExporter({ region: "us-east-1" }),
-  new PhoenixExporter({ host: "http://loki:3100" }),
+  new CloudWatchExporter({ region: 'us-east-1' }),
+  new PhoenixExporter({ host: 'http://loki:3100' }),
 ];
 
 for (const exporter of exporters) {
@@ -225,8 +225,8 @@ All exporters buffer data and flush automatically at the configured interval:
 
 ```typescript
 const exporter = new CloudWatchExporter({
-  region: "us-east-1",
-  batchSize: 20,       // 20 metrics per API call
+  region: 'us-east-1',
+  batchSize: 20, // 20 metrics per API call
   flushInterval: 60000, // flush every 60 seconds
 });
 
@@ -239,8 +239,8 @@ await exporter.exportSpans(spans);
 Extend `BaseExporter` to build your own exporter:
 
 ```typescript
-import { BaseExporter, type ExportResult } from "@reaatech/llm-cost-telemetry-exporters";
-import type { CostSpan, CostRecord } from "@reaatech/llm-cost-telemetry";
+import { BaseExporter, type ExportResult } from '@reaatech/llm-cost-telemetry-exporters';
+import type { CostSpan, CostRecord } from '@reaatech/llm-cost-telemetry';
 
 class DatadogExporter extends BaseExporter {
   async exportSpans(spans: CostSpan[]): Promise<ExportResult> {

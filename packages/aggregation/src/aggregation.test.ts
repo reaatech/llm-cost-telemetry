@@ -213,6 +213,36 @@ describe('Aggregation Engine', () => {
       expect(summary.totalCalls).toBe(1);
     });
 
+    it('excludes spans outside the requested summary period', () => {
+      const aggregator = new CostAggregator();
+      const current = createTestSpan({ id: 'current', costUsd: 0.01 });
+      const oldDate = new Date();
+      oldDate.setMonth(oldDate.getMonth() - 2);
+      const old = createTestSpan({
+        id: 'old',
+        costUsd: 0.02,
+        startTime: oldDate,
+        timestamp: oldDate,
+        endTime: oldDate,
+      });
+      aggregator.add(current);
+      aggregator.add(old);
+
+      const summary = aggregator.getSummary({ period: 'day' });
+      expect(summary.totalCalls).toBe(1);
+      expect(summary.totalCostUsd).toBe(0.01);
+    });
+
+    it('bounds canonical span retention independently of aggregate records', () => {
+      const aggregator = new CostAggregator({ maxSpans: 1 });
+      aggregator.add(createTestSpan({ id: 'first' }));
+      aggregator.add(createTestSpan({ id: 'second' }));
+
+      expect(aggregator.getSpan('first')).toBeUndefined();
+      expect(aggregator.getSpan('second')).toBeDefined();
+      expect(aggregator.getSpans()).toHaveLength(1);
+    });
+
     it('should clear all records', () => {
       const aggregator = new CostAggregator();
 
