@@ -1,5 +1,16 @@
 # @reaatech/llm-cost-telemetry-aggregation
 
+## 0.2.0
+
+### Minor Changes
+
+- [#107](https://github.com/reaatech/llm-cost-telemetry/pull/107) [`3232789`](https://github.com/reaatech/llm-cost-telemetry/commit/3232789dce89a5528b529b3063fbf74ff33fc099) Thanks [@reaatech](https://github.com/reaatech)! - Modernize the telemetry toolchain and release workflow. Add Perplexity provider validation, support both documented budget-alert signatures, reject invalid budget amounts, bound retained spans, honor aggregation periods, validate CLI span input, and support current provider SDKs.
+
+### Patch Changes
+
+- Updated dependencies [[`3232789`](https://github.com/reaatech/llm-cost-telemetry/commit/3232789dce89a5528b529b3063fbf74ff33fc099), [`3232789`](https://github.com/reaatech/llm-cost-telemetry/commit/3232789dce89a5528b529b3063fbf74ff33fc099)]:
+  - @reaatech/llm-cost-telemetry@0.3.0
+
 ## 0.1.1
 
 ### Patch Changes
