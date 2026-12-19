@@ -32,7 +32,7 @@ import { CostLogger } from '@reaatech/llm-cost-telemetry-observability';
 
 const logger = new CostLogger({
   level: process.env.LOG_LEVEL ?? 'info',
-  name: 'my-service'
+  name: 'my-service',
 });
 ```
 
@@ -53,8 +53,8 @@ logger.logCostSpan({
   telemetry: {
     tenant: 'acme-corp',
     feature: 'chat-support',
-    route: '/api/chat'
-  }
+    route: '/api/chat',
+  },
 });
 ```
 
@@ -64,9 +64,9 @@ logger.logCostSpan({
 logger.logAggregation({
   dimension: 'tenant',
   value: 'acme-corp',
-  totalUsd: 12.50,
+  totalUsd: 12.5,
   totalCalls: 250,
-  window: 'day'
+  window: 'day',
 });
 ```
 
@@ -77,7 +77,7 @@ logger.logBudgetAlert({
   tenant: 'acme-corp',
   threshold: 0.75,
   percentage: 78,
-  action: 'notify'
+  action: 'notify',
 });
 ```
 
@@ -96,7 +96,7 @@ try {
 } catch (error) {
   logger.logError(error, {
     exporter: 'cloudwatch',
-    recordCount: records.length
+    recordCount: records.length,
   });
 }
 ```
@@ -113,14 +113,14 @@ logger.logWarn('High latency detected', { durationMs: 5000 });
 
 The logger automatically redacts sensitive patterns from all log output:
 
-| Pattern | Example | Redacted |
-|---------|---------|----------|
-| API keys | `sk-abcdefghijklmnop` | `[REDACTED]` |
-| Bearer tokens | `Bearer eyJhbG...` | `[REDACTED]` |
+| Pattern             | Example               | Redacted     |
+| ------------------- | --------------------- | ------------ |
+| API keys            | `sk-abcdefghijklmnop` | `[REDACTED]` |
+| Bearer tokens       | `Bearer eyJhbG...`    | `[REDACTED]` |
 | API key assignments | `api_key="secret123"` | `[REDACTED]` |
-| Passwords | `password=secret` | `[REDACTED]` |
-| Secrets | `secret: abc123` | `[REDACTED]` |
-| Long tokens | `token=abcdefghij...` | `[REDACTED]` |
+| Passwords           | `password=secret`     | `[REDACTED]` |
+| Secrets             | `secret: abc123`      | `[REDACTED]` |
+| Long tokens         | `token=abcdefghij...` | `[REDACTED]` |
 
 ### How It Works
 
@@ -168,16 +168,16 @@ All logs are structured JSON:
 
 ### Environment Variables
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `LOG_LEVEL` | `info` | Log level (trace, debug, info, warn, error, fatal) |
+| Variable    | Default | Description                                        |
+| ----------- | ------- | -------------------------------------------------- |
+| `LOG_LEVEL` | `info`  | Log level (trace, debug, info, warn, error, fatal) |
 
 ### Logger Options
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `level` | string | `info` | Minimum log level |
-| `name` | string | `llm-cost-telemetry` | Logger name |
+| Option  | Type   | Default              | Description       |
+| ------- | ------ | -------------------- | ----------------- |
+| `level` | string | `info`               | Minimum log level |
+| `name`  | string | `llm-cost-telemetry` | Logger name       |
 
 ## Best Practices
 

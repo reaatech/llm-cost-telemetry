@@ -6,7 +6,7 @@ import { z } from 'zod';
 /**
  * Provider enum schema
  */
-export const ProviderSchema = z.enum(['openai', 'anthropic', 'google']);
+export const ProviderSchema = z.enum(['openai', 'anthropic', 'google', 'perplexity']);
 
 /**
  * Time window enum schema

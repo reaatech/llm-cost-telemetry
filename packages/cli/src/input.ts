@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import type { CostSpan } from '@reaatech/llm-cost-telemetry';
+import { CostSpanSchema } from '@reaatech/llm-cost-telemetry';
 
 export async function loadSpansInput(inputPath?: string): Promise<CostSpan[]> {
   const raw = inputPath ? await readFile(inputPath, 'utf-8') : await readStdinIfPiped();
@@ -8,7 +9,7 @@ export async function loadSpansInput(inputPath?: string): Promise<CostSpan[]> {
     return [];
   }
 
-  const parsed = JSON.parse(raw) as unknown;
+  const parsed: unknown = JSON.parse(raw);
   if (!Array.isArray(parsed)) {
     throw new Error('Input must be a JSON array of cost spans');
   }
@@ -22,25 +23,15 @@ function normalizeSpan(value: unknown): CostSpan {
   }
 
   const item = value as Record<string, unknown>;
-  if (typeof item.provider !== 'string' || typeof item.model !== 'string') {
-    throw new Error('Each span must include provider and model');
-  }
-  if (typeof item.inputTokens !== 'number' || typeof item.outputTokens !== 'number') {
-    throw new Error('Each span must include numeric inputTokens and outputTokens');
-  }
-  if (typeof item.costUsd !== 'number') {
-    throw new Error('Each span must include numeric costUsd');
-  }
-
   const startTime = parseOptionalDate(item.startTime) ?? parseOptionalDate(item.timestamp);
   const endTime = parseOptionalDate(item.endTime) ?? startTime;
 
-  return {
-    ...(item as unknown as CostSpan),
+  return CostSpanSchema.parse({
+    ...item,
     startTime,
     endTime,
     timestamp: parseOptionalDate(item.timestamp),
-  };
+  });
 }
 
 function parseOptionalDate(value: unknown): Date | undefined {

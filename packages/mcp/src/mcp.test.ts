@@ -11,12 +11,19 @@ const mockBudgetConfig = {
   ],
 };
 
+interface ServerWithHandlers {
+  _requestHandlers?: Map<
+    string,
+    (req: { method: string; params: Record<string, unknown> }) => unknown
+  >;
+}
+
 async function callTool(
   server: ReturnType<typeof createCostTelemetryServer>,
   name: string,
   args: Record<string, unknown>,
 ) {
-  return (server as any)._requestHandlers?.get?.('tools/call')?.({
+  return (server as ServerWithHandlers)._requestHandlers?.get?.('tools/call')?.({
     method: 'tools/call',
     params: { name, arguments: args },
   });
@@ -63,7 +70,7 @@ describe('MCP Server', () => {
   describe('ListTools handler', () => {
     it('should return all tool schemas', async () => {
       const server = createCostTelemetryServer({ budgetConfig: mockBudgetConfig });
-      const handler = (server as any)._requestHandlers?.get?.('tools/list');
+      const handler = (server as ServerWithHandlers)._requestHandlers?.get?.('tools/list');
       if (handler) {
         const result = await handler({ method: 'tools/list', params: {} });
         expect(result.tools).toBeDefined();
@@ -177,6 +184,35 @@ describe('MCP Server', () => {
         const text = response?.content?.[0]?.text;
         expect(text).toContain(spanId);
       }
+    });
+
+    it('evicts the oldest flushed span when the store reaches its bound', async () => {
+      const server = createCostTelemetryServer({
+        budgetConfig: mockBudgetConfig,
+        collectorOptions: { maxBufferSize: 1000, flushIntervalMs: 600000 },
+        maxSpanStoreSize: 1,
+      });
+
+      const first = await callTool(server, 'cost.span.record', {
+        provider: 'openai',
+        model: 'gpt-4',
+        inputTokens: 100,
+        outputTokens: 50,
+      });
+      const second = await callTool(server, 'cost.span.record', {
+        provider: 'openai',
+        model: 'gpt-4',
+        inputTokens: 100,
+        outputTokens: 50,
+      });
+      await callTool(server, 'cost.span.flush', {});
+
+      const firstId = JSON.parse(first?.content?.[0]?.text ?? '{}').span_id;
+      const secondId = JSON.parse(second?.content?.[0]?.text ?? '{}').span_id;
+      expect((await callTool(server, 'cost.span.get', { spanId: firstId }))?.isError).toBe(true);
+      expect((await callTool(server, 'cost.span.get', { spanId: secondId }))?.isError).not.toBe(
+        true,
+      );
     });
 
     it('should handle cost.span.get for missing span', async () => {

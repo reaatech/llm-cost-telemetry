@@ -36,18 +36,18 @@ pnpm add @google/generative-ai     # for wrapGoogleGenerativeAI
 ## Quick Start
 
 ```typescript
-import { wrapOpenAI } from "@reaatech/llm-cost-telemetry-providers";
-import OpenAI from "openai";
+import { wrapOpenAI } from '@reaatech/llm-cost-telemetry-providers';
+import OpenAI from 'openai';
 
 const client = wrapOpenAI(new OpenAI({ apiKey: process.env.OPENAI_API_KEY }));
 
 const response = await client.chat.completions.create({
-  model: "gpt-4",
-  messages: [{ role: "user", content: "Hello!" }],
+  model: 'gpt-4',
+  messages: [{ role: 'user', content: 'Hello!' }],
   telemetry: {
-    tenant: "acme-corp",
-    feature: "chat-support",
-    route: "/api/chat",
+    tenant: 'acme-corp',
+    feature: 'chat-support',
+    route: '/api/chat',
   },
 });
 
@@ -65,13 +65,13 @@ const response = await client.chat.completions.create({
 
 Wraps an OpenAI client instance. The returned object preserves the full OpenAI API surface. Intercepted methods:
 
-| Method | Telemetry Added |
-|--------|----------------|
+| Method                            | Telemetry Added          |
+| --------------------------------- | ------------------------ |
 | `chat.completions.create(params)` | `telemetry?` on `params` |
-| `completions.create(params)` | `telemetry?` on `params` |
+| `completions.create(params)`      | `telemetry?` on `params` |
 
 ```typescript
-import { wrapOpenAI, type WrappedOpenAI } from "@reaatech/llm-cost-telemetry-providers";
+import { wrapOpenAI, type WrappedOpenAI } from '@reaatech/llm-cost-telemetry-providers';
 
 const client: WrappedOpenAI = wrapOpenAI(new OpenAI());
 ```
@@ -81,17 +81,17 @@ const client: WrappedOpenAI = wrapOpenAI(new OpenAI());
 Wraps an Anthropic client. Automatically captures cache read and cache creation tokens:
 
 ```typescript
-import { wrapAnthropic, type WrappedAnthropic } from "@reaatech/llm-cost-telemetry-providers";
-import Anthropic from "@anthropic-ai/sdk";
+import { wrapAnthropic, type WrappedAnthropic } from '@reaatech/llm-cost-telemetry-providers';
+import Anthropic from '@anthropic-ai/sdk';
 
 const client: WrappedAnthropic = wrapAnthropic(new Anthropic());
 
 const response = await client.messages.create({
-  model: "claude-sonnet-20240229",
+  model: 'claude-sonnet-20240229',
   max_tokens: 1024,
-  system: "You are a helpful assistant.", // eligible for prompt caching
-  messages: [{ role: "user", content: "Hello!" }],
-  telemetry: { tenant: "acme-corp" },
+  system: 'You are a helpful assistant.', // eligible for prompt caching
+  messages: [{ role: 'user', content: 'Hello!' }],
+  telemetry: { tenant: 'acme-corp' },
 });
 
 // CostSpan includes: cacheReadTokens, cacheCreationTokens from response.usage
@@ -106,23 +106,23 @@ import {
   wrapGoogleGenerativeAI,
   type WrappedGoogleGenerativeAI,
   type WrappedGenerativeModel,
-} from "@reaatech/llm-cost-telemetry-providers";
-import { GoogleGenerativeAI } from "@google/generative-ai";
+} from '@reaatech/llm-cost-telemetry-providers';
+import { GoogleGenerativeAI } from '@google/generative-ai';
 
 const genAI: WrappedGoogleGenerativeAI = wrapGoogleGenerativeAI(
-  new GoogleGenerativeAI(process.env.GOOGLE_API_KEY)
+  new GoogleGenerativeAI(process.env.GOOGLE_API_KEY),
 );
 
-const model: WrappedGenerativeModel = genAI.getGenerativeModel({ model: "gemini-pro" });
+const model: WrappedGenerativeModel = genAI.getGenerativeModel({ model: 'gemini-pro' });
 
 // Non-streaming
-const result = await model.generateContent("Hello!", {
-  telemetry: { tenant: "acme-corp" },
+const result = await model.generateContent('Hello!', {
+  telemetry: { tenant: 'acme-corp' },
 });
 
 // Streaming — span emitted when the stream completes
-const stream = await model.generateContentStream("Count to 10", {
-  telemetry: { tenant: "acme-corp" },
+const stream = await model.generateContentStream('Count to 10', {
+  telemetry: { tenant: 'acme-corp' },
 });
 for await (const chunk of stream.stream) {
   console.log(chunk.text());
@@ -134,11 +134,17 @@ for await (const chunk of stream.stream) {
 Abstract base class for building custom provider wrappers:
 
 ```typescript
-import { BaseProviderWrapper } from "@reaatech/llm-cost-telemetry-providers";
-import type { RequestMetadata, ResponseMetadata, SpanCallback } from "@reaatech/llm-cost-telemetry-providers";
+import { BaseProviderWrapper } from '@reaatech/llm-cost-telemetry-providers';
+import type {
+  RequestMetadata,
+  ResponseMetadata,
+  SpanCallback,
+} from '@reaatech/llm-cost-telemetry-providers';
 
 class MyProviderWrapper extends BaseProviderWrapper<MyClient> {
-  get provider(): Provider { return "openai"; }
+  get provider(): Provider {
+    return 'openai';
+  }
 }
 ```
 
@@ -147,7 +153,7 @@ class MyProviderWrapper extends BaseProviderWrapper<MyClient> {
 Register a callback to receive emitted `CostSpan` objects:
 
 ```typescript
-import { wrapOpenAI, type SpanCallback } from "@reaatech/llm-cost-telemetry-providers";
+import { wrapOpenAI, type SpanCallback } from '@reaatech/llm-cost-telemetry-providers';
 
 const onSpan: SpanCallback = (span) => {
   console.log(`Cost: $${span.costUsd}`);
@@ -168,15 +174,15 @@ const client = wrapOpenAI(new OpenAI());
 
 // Different tenants attach different telemetry
 const acmeResp = await client.chat.completions.create({
-  model: "gpt-3.5-turbo",
-  messages: [{ role: "user", content: "Hi" }],
-  telemetry: { tenant: "acme-corp", feature: "support" },
+  model: 'gpt-3.5-turbo',
+  messages: [{ role: 'user', content: 'Hi' }],
+  telemetry: { tenant: 'acme-corp', feature: 'support' },
 });
 
 const startupResp = await client.chat.completions.create({
-  model: "gpt-3.5-turbo",
-  messages: [{ role: "user", content: "Hi" }],
-  telemetry: { tenant: "startup-inc", feature: "onboarding" },
+  model: 'gpt-3.5-turbo',
+  messages: [{ role: 'user', content: 'Hi' }],
+  telemetry: { tenant: 'startup-inc', feature: 'onboarding' },
 });
 
 // Each span is tagged with the correct tenant
@@ -185,7 +191,11 @@ const startupResp = await client.chat.completions.create({
 ### Wrapping Multiple Providers
 
 ```typescript
-import { wrapOpenAI, wrapAnthropic, wrapGoogleGenerativeAI } from "@reaatech/llm-cost-telemetry-providers";
+import {
+  wrapOpenAI,
+  wrapAnthropic,
+  wrapGoogleGenerativeAI,
+} from '@reaatech/llm-cost-telemetry-providers';
 
 const openai = wrapOpenAI(new OpenAI({ apiKey: process.env.OPENAI_API_KEY }));
 const anthropic = wrapAnthropic(new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY }));

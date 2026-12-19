@@ -32,17 +32,17 @@ import {
   CostCollector,
   CostAggregator,
   BudgetManager,
-} from "@reaatech/llm-cost-telemetry-aggregation";
+} from '@reaatech/llm-cost-telemetry-aggregation';
 
 const collector = new CostCollector({ maxBufferSize: 1000, flushIntervalMs: 60000 });
 const aggregator = new CostAggregator({
-  dimensions: ["tenant", "feature", "provider", "model"],
-  timeWindows: ["hour", "day", "month"],
+  dimensions: ['tenant', 'feature', 'provider', 'model'],
+  timeWindows: ['hour', 'day', 'month'],
 });
 const budget = new BudgetManager({
   tenants: {
-    "acme-corp": { daily: 100, monthly: 2000 },
-    "startup-inc": { daily: 50, monthly: 1000 },
+    'acme-corp': { daily: 100, monthly: 2000 },
+    'startup-inc': { daily: 50, monthly: 1000 },
   },
 });
 
@@ -61,30 +61,30 @@ collector.onFlush = (spans) => {
 Buffered span collection with configurable auto-flush:
 
 ```typescript
-import { CostCollector, type CollectorOptions } from "@reaatech/llm-cost-telemetry-aggregation";
+import { CostCollector, type CollectorOptions } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const collector = new CostCollector({ maxBufferSize: 1000, flushIntervalMs: 60000 });
 ```
 
 #### `CollectorOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `maxBufferSize` | `number` | `1000` | Max spans before auto-flush triggers |
-| `flushIntervalMs` | `number` | `60000` | Auto-flush interval in milliseconds |
+| Property          | Type     | Default | Description                          |
+| ----------------- | -------- | ------- | ------------------------------------ |
+| `maxBufferSize`   | `number` | `1000`  | Max spans before auto-flush triggers |
+| `flushIntervalMs` | `number` | `60000` | Auto-flush interval in milliseconds  |
 
 #### Methods
 
-| Method | Description |
-|--------|-------------|
-| `add(span)` | Buffer a span; auto-flushes if buffer is full |
-| `flush()` | Manually trigger flush of buffered spans |
-| `close()` | Graceful shutdown — flushes remaining spans, clears interval |
+| Method      | Description                                                  |
+| ----------- | ------------------------------------------------------------ |
+| `add(span)` | Buffer a span; auto-flushes if buffer is full                |
+| `flush()`   | Manually trigger flush of buffered spans                     |
+| `close()`   | Graceful shutdown — flushes remaining spans, clears interval |
 
 #### Event
 
-| Property | Type | Description |
-|----------|------|-------------|
+| Property  | Type                          | Description                        |
+| --------- | ----------------------------- | ---------------------------------- |
 | `onFlush` | `(spans: CostSpan[]) => void` | Callback fired when a flush occurs |
 
 ### `CostAggregator`
@@ -92,40 +92,40 @@ const collector = new CostCollector({ maxBufferSize: 1000, flushIntervalMs: 6000
 Stateful multi-dimensional aggregation:
 
 ```typescript
-import { CostAggregator, type AggregatorOptions } from "@reaatech/llm-cost-telemetry-aggregation";
+import { CostAggregator, type AggregatorOptions } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const aggregator = new CostAggregator({
-  dimensions: ["tenant", "feature", "route", "provider", "model"],
-  timeWindows: ["minute", "hour", "day", "week", "month"],
+  dimensions: ['tenant', 'feature', 'route', 'provider', 'model'],
+  timeWindows: ['minute', 'hour', 'day', 'week', 'month'],
 });
 ```
 
 #### `AggregatorOptions`
 
-| Property | Type | Default | Description |
-|----------|------|---------|-------------|
-| `dimensions` | `string[]` | `["tenant"]` | Dimensions to group by |
+| Property      | Type       | Default           | Description                    |
+| ------------- | ---------- | ----------------- | ------------------------------ |
+| `dimensions`  | `string[]` | `["tenant"]`      | Dimensions to group by         |
 | `timeWindows` | `string[]` | `["hour", "day"]` | Time windows to aggregate over |
-| `maxRecords` | `number` | `10000` | Max records before eviction |
+| `maxRecords`  | `number`   | `10000`           | Max records before eviction    |
 
 #### Methods
 
-| Method | Description |
-|--------|-------------|
-| `add(span)` | Add a span to all matching time windows and dimensions |
-| `getByTenant(tenant, period?)` | Query costs for a tenant |
-| `getByFeature(feature, period?)` | Query costs for a feature |
-| `getByRoute(route, period?)` | Query costs for a route |
-| `getSummary(options?)` | Get a `CostSummary` grouped by configurable dimensions |
+| Method                           | Description                                            |
+| -------------------------------- | ------------------------------------------------------ |
+| `add(span)`                      | Add a span to all matching time windows and dimensions |
+| `getByTenant(tenant, period?)`   | Query costs for a tenant                               |
+| `getByFeature(feature, period?)` | Query costs for a feature                              |
+| `getByRoute(route, period?)`     | Query costs for a route                                |
+| `getSummary(options?)`           | Get a `CostSummary` grouped by configurable dimensions |
 
 #### Query Example
 
 ```typescript
-const tenantCosts = aggregator.getByTenant("acme-corp");
-console.log(tenantCosts.totalUsd);       // $42.50
-console.log(tenantCosts.byProvider);     // { openai: 30, anthropic: 12.5 }
+const tenantCosts = aggregator.getByTenant('acme-corp');
+console.log(tenantCosts.totalUsd); // $42.50
+console.log(tenantCosts.byProvider); // { openai: 30, anthropic: 12.5 }
 
-const summary = aggregator.getSummary({ period: "month", groupBy: ["tenant", "feature"] });
+const summary = aggregator.getSummary({ period: 'month', groupBy: ['tenant', 'feature'] });
 ```
 
 ### `BudgetManager`
@@ -133,7 +133,7 @@ const summary = aggregator.getSummary({ period: "month", groupBy: ["tenant", "fe
 Per-tenant budget tracking and enforcement:
 
 ```typescript
-import { BudgetManager } from "@reaatech/llm-cost-telemetry-aggregation";
+import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const budget = new BudgetManager({
   global: {
@@ -141,63 +141,63 @@ const budget = new BudgetManager({
     monthly: 10000,
   },
   tenants: {
-    "acme-corp": { daily: 100, monthly: 2000 },
+    'acme-corp': { daily: 100, monthly: 2000 },
   },
   alerts: [
-    { threshold: 0.5, action: "log" },
-    { threshold: 0.75, action: "notify" },
-    { threshold: 0.9, action: "block" },
+    { threshold: 0.5, action: 'log' },
+    { threshold: 0.75, action: 'notify' },
+    { threshold: 0.9, action: 'block' },
   ],
 });
 ```
 
 #### Constructor Options
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `global` | `BudgetLimits` | Default daily/monthly limits for all tenants |
-| `tenants` | `Record<string, BudgetLimits>` | Per-tenant overrides |
-| `alerts` | `AlertConfig[]` | Thresholds and actions |
+| Property  | Type                           | Description                                  |
+| --------- | ------------------------------ | -------------------------------------------- |
+| `global`  | `BudgetLimits`                 | Default daily/monthly limits for all tenants |
+| `tenants` | `Record<string, BudgetLimits>` | Per-tenant overrides                         |
+| `alerts`  | `AlertConfig[]`                | Thresholds and actions                       |
 
 #### `BudgetLimits`
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `daily` | `number` | Daily budget cap in USD |
+| Property  | Type     | Description               |
+| --------- | -------- | ------------------------- |
+| `daily`   | `number` | Daily budget cap in USD   |
 | `monthly` | `number` | Monthly budget cap in USD |
 
 #### Methods
 
-| Method | Description |
-|--------|-------------|
-| `check(options)` | Returns `BudgetStatus` with percentages and triggered alerts |
-| `record(span)` | Add a span's cost to running daily/monthly totals |
-| `setLimits(tenant, limits)` | Update budget limits for a tenant |
-| `getStatus(tenant)` | Get current budget status for a tenant |
-| `reset()` | Reset all counters |
+| Method                      | Description                                                  |
+| --------------------------- | ------------------------------------------------------------ |
+| `check(options)`            | Returns `BudgetStatus` with percentages and triggered alerts |
+| `record(span)`              | Add a span's cost to running daily/monthly totals            |
+| `setLimits(tenant, limits)` | Update budget limits for a tenant                            |
+| `getStatus(tenant)`         | Get current budget status for a tenant                       |
+| `reset()`                   | Reset all counters                                           |
 
 #### Budget Check Before API Call
 
 ```typescript
 const status = await budget.check({
-  tenant: "acme-corp",
-  estimatedCost: 5.00,
+  tenant: 'acme-corp',
+  estimatedCost: 5.0,
 });
 
 if (!status.withinBudget) {
   console.warn(`Budget at ${status.dailyPercentage}%`);
-  throw new Error("Budget exhausted");
+  throw new Error('Budget exhausted');
 }
 ```
 
 #### `BudgetStatus`
 
-| Property | Type | Description |
-|----------|------|-------------|
-| `withinBudget` | `boolean` | Whether the estimated cost fits within remaining budget |
-| `dailyPercentage` | `number` | Percentage of daily budget consumed |
-| `monthlyPercentage` | `number` | Percentage of monthly budget consumed |
-| `triggeredAlerts` | `AlertAction[]` | Alerts triggered at current utilization |
+| Property            | Type            | Description                                             |
+| ------------------- | --------------- | ------------------------------------------------------- |
+| `withinBudget`      | `boolean`       | Whether the estimated cost fits within remaining budget |
+| `dailyPercentage`   | `number`        | Percentage of daily budget consumed                     |
+| `monthlyPercentage` | `number`        | Percentage of monthly budget consumed                   |
+| `triggeredAlerts`   | `AlertAction[]` | Alerts triggered at current utilization                 |
 
 ## Usage Patterns
 
@@ -205,9 +205,9 @@ if (!status.withinBudget) {
 
 ```typescript
 const collector = new CostCollector({ maxBufferSize: 500 });
-const aggregator = new CostAggregator({ dimensions: ["tenant"] });
+const aggregator = new CostAggregator({ dimensions: ['tenant'] });
 const budget = new BudgetManager({
-  tenants: { "acme-corp": { daily: 100, monthly: 2000 } },
+  tenants: { 'acme-corp': { daily: 100, monthly: 2000 } },
 });
 
 collector.onFlush = (spans) => {
@@ -217,7 +217,7 @@ collector.onFlush = (spans) => {
   }
 };
 
-const status = budget.getStatus("acme-corp");
+const status = budget.getStatus('acme-corp');
 console.log(`Daily: ${status.dailyPercentage}% | Monthly: ${status.monthlyPercentage}%`);
 ```
 
@@ -228,7 +228,7 @@ async function callLLMWithBudget(tenant: string, estimatedCost: number) {
   const status = await budget.check({ tenant, estimatedCost });
 
   if (!status.withinBudget) {
-    if (status.triggeredAlerts.includes("block")) {
+    if (status.triggeredAlerts.includes('block')) {
       throw new Error(`Tenant ${tenant} budget exhausted`);
     }
     console.warn(`Tenant ${tenant} at ${status.dailyPercentage}%`);

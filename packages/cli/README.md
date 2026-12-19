@@ -38,14 +38,14 @@ Aggregates cost spans and displays a cost summary grouped by configurable dimens
 
 **Options:**
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `--tenant` | `string` | — | Filter by tenant |
-| `--feature` | `string` | — | Filter by feature |
-| `--route` | `string` | — | Filter by route |
-| `--period` | `string` | `"day"` | Time period: `hour`, `day`, `week`, `month` |
-| `--input` | `string` | — | Path to JSON file containing cost spans |
-| `--format` | `string` | `"json"` | Output format: `json` or `table` |
+| Option      | Type     | Default  | Description                                 |
+| ----------- | -------- | -------- | ------------------------------------------- |
+| `--tenant`  | `string` | —        | Filter by tenant                            |
+| `--feature` | `string` | —        | Filter by feature                           |
+| `--route`   | `string` | —        | Filter by route                             |
+| `--period`  | `string` | `"day"`  | Time period: `hour`, `day`, `week`, `month` |
+| `--input`   | `string` | —        | Path to JSON file containing cost spans     |
+| `--format`  | `string` | `"json"` | Output format: `json` or `table`            |
 
 **Example output (table format):**
 
@@ -72,10 +72,10 @@ Verifies budget status for a tenant against configured limits.
 
 **Options:**
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `--tenant` | `string` | (required) | Tenant to check |
-| `--threshold` | `number` | `0.9` | Alert threshold override (0.0–1.0) |
+| Option        | Type     | Default    | Description                        |
+| ------------- | -------- | ---------- | ---------------------------------- |
+| `--tenant`    | `string` | (required) | Tenant to check                    |
+| `--threshold` | `number` | `0.9`      | Alert threshold override (0.0–1.0) |
 
 **Example output:**
 
@@ -97,12 +97,12 @@ Builds aggregated cost records and pushes them to the specified exporter.
 
 **Options:**
 
-| Option | Type | Default | Description |
-|--------|------|---------|-------------|
-| `--exporter` | `string` | (required) | Exporter: `cloudwatch`, `cloud-monitoring`, `phoenix` |
-| `--period` | `string` | `"hour"` | Time period to export |
-| `--input` | `string` | — | Path to JSON file containing cost spans |
-| `--dry-run` | `boolean` | `false` | Build records without sending to an exporter |
+| Option       | Type      | Default    | Description                                           |
+| ------------ | --------- | ---------- | ----------------------------------------------------- |
+| `--exporter` | `string`  | (required) | Exporter: `cloudwatch`, `cloud-monitoring`, `phoenix` |
+| `--period`   | `string`  | `"hour"`   | Time period to export                                 |
+| `--input`    | `string`  | —          | Path to JSON file containing cost spans               |
+| `--dry-run`  | `boolean` | `false`    | Build records without sending to an exporter          |
 
 ### `config` — Show Configuration
 
@@ -159,14 +159,14 @@ llm-cost-telemetry export --exporter cloudwatch --dry-run
 
 The CLI reads configuration from the same environment variables as `@reaatech/llm-cost-telemetry`:
 
-| Variable | Description |
-|----------|-------------|
-| `DEFAULT_DAILY_BUDGET` | Default daily budget cap |
-| `DEFAULT_MONTHLY_BUDGET` | Default monthly budget cap |
-| `TENANT_BUDGETS` | JSON object of per-tenant budget overrides |
-| `AWS_REGION` | AWS region for CloudWatch exporter |
-| `GCP_PROJECT_ID` | GCP project for Cloud Monitoring exporter |
-| `LOKI_HOST` | Loki host for Phoenix exporter |
+| Variable                 | Description                                |
+| ------------------------ | ------------------------------------------ |
+| `DEFAULT_DAILY_BUDGET`   | Default daily budget cap                   |
+| `DEFAULT_MONTHLY_BUDGET` | Default monthly budget cap                 |
+| `TENANT_BUDGETS`         | JSON object of per-tenant budget overrides |
+| `AWS_REGION`             | AWS region for CloudWatch exporter         |
+| `GCP_PROJECT_ID`         | GCP project for Cloud Monitoring exporter  |
+| `LOKI_HOST`              | Loki host for Phoenix exporter             |
 
 ## Related Packages
 

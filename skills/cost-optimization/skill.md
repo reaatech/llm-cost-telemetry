@@ -26,11 +26,11 @@ const comparison = compareModelCosts({
     { provider: 'openai', model: 'gpt-4' },
     { provider: 'openai', model: 'gpt-4-turbo' },
     { provider: 'anthropic', model: 'claude-3-opus-20240229' },
-  ]
+  ],
 });
 
 console.log('Cost comparison:');
-comparison.forEach(rec => {
+comparison.forEach((rec) => {
   console.log(`- ${rec.model}: $${rec.costUsd}/call`);
 });
 ```
@@ -45,7 +45,7 @@ const savings = calculateSavings({
   inputTokens: 10000,
   outputTokens: 5000,
   currentModel: { provider: 'openai', model: 'gpt-4' },
-  targetModel: { provider: 'openai', model: 'gpt-4-turbo' }
+  targetModel: { provider: 'openai', model: 'gpt-4-turbo' },
 });
 
 console.log(`Current cost: $${savings.currentCost}`);
@@ -64,8 +64,8 @@ const cachedCost = calculateCost({
   model: 'claude-opus-20240229',
   inputTokens: 1000,
   outputTokens: 500,
-  cacheReadTokens: 800,    // Tokens read from cache (discounted)
-  cacheCreationTokens: 200  // Tokens written to cache
+  cacheReadTokens: 800, // Tokens read from cache (discounted)
+  cacheCreationTokens: 200, // Tokens written to cache
 });
 
 console.log(`Cost with caching: $${cachedCost.costUsd}`);
@@ -82,7 +82,7 @@ const aggregator = new CostAggregator();
 // Get cost summary grouped by tenant and feature
 const summary = aggregator.getSummary({
   period: 'day',
-  groupBy: ['tenant', 'feature']
+  groupBy: ['tenant', 'feature'],
 });
 
 console.log('Cost breakdown:');
@@ -97,21 +97,21 @@ for (const [dim, data] of Object.entries(summary.byDimension ?? {})) {
 import { BudgetManager } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const budgetManager = new BudgetManager({
-  global: { daily: 500.00, monthly: 10000.00 },
+  global: { daily: 500.0, monthly: 10000.0 },
   tenants: {
-    'acme-corp': { daily: 100.00, monthly: 2000.00 },
+    'acme-corp': { daily: 100.0, monthly: 2000.0 },
   },
   alerts: [
     { threshold: 0.5, action: 'log' },
     { threshold: 0.75, action: 'notify' },
-    { threshold: 0.9, action: 'block' }
-  ]
+    { threshold: 0.9, action: 'block' },
+  ],
 });
 
 // Check before expensive calls
 const status = await budgetManager.check({
   tenant: 'acme-corp',
-  estimatedCost: 5.00
+  estimatedCost: 5.0,
 });
 
 if (!status.withinBudget) {
@@ -121,13 +121,13 @@ if (!status.withinBudget) {
 
 ## Key Metrics
 
-| Metric | Description | Optimization Target |
-|--------|-------------|---------------------|
-| `cost_per_call` | Average cost per API call | Minimize |
-| `cache_hit_rate` | Percentage of cached requests | Maximize |
-| `cost_by_tenant` | Cost allocated per tenant | Track and limit |
-| `cost_by_feature` | Cost per feature | Identify expensive features |
-| `budget_utilization` | Budget usage percentage | Keep below threshold |
+| Metric               | Description                   | Optimization Target         |
+| -------------------- | ----------------------------- | --------------------------- |
+| `cost_per_call`      | Average cost per API call     | Minimize                    |
+| `cache_hit_rate`     | Percentage of cached requests | Maximize                    |
+| `cost_by_tenant`     | Cost allocated per tenant     | Track and limit             |
+| `cost_by_feature`    | Cost per feature              | Identify expensive features |
+| `budget_utilization` | Budget usage percentage       | Keep below threshold        |
 
 ## Best Practices
 
@@ -146,12 +146,12 @@ if (!status.withinBudget) {
 
 ## Optimization Strategies
 
-| Strategy | Savings Potential | How To |
-|----------|-------------------|--------|
-| Model downgrading | 50-90% | Use `compareModelCosts` to evaluate |
-| Prompt caching | 20-60% | Use `cacheReadTokens`/`cacheCreationTokens` |
-| Budget enforcement | Variable | Use `BudgetManager` with alerts |
-| Feature analysis | Variable | Use `getSummary({ groupBy: ['feature'] })` |
+| Strategy           | Savings Potential | How To                                      |
+| ------------------ | ----------------- | ------------------------------------------- |
+| Model downgrading  | 50-90%            | Use `compareModelCosts` to evaluate         |
+| Prompt caching     | 20-60%            | Use `cacheReadTokens`/`cacheCreationTokens` |
+| Budget enforcement | Variable          | Use `BudgetManager` with alerts             |
+| Feature analysis   | Variable          | Use `getSummary({ groupBy: ['feature'] })`  |
 
 ## Cost Optimization Checklist
 

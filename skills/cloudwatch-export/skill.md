@@ -26,14 +26,14 @@ const exporter = new CloudWatchExporter({
   logGroupName: '/aws/llm/costs',
   // Batch settings
   batchSize: 20,
-  flushInterval: 60000
+  flushInterval: 60000,
 });
 ```
 
 ### Export Cost Metrics
 
 ```typescript
-import { CostAggregator } from '@reaatech/llm-cost-telemetry-aggregation'
+import { CostAggregator } from '@reaatech/llm-cost-telemetry-aggregation';
 import { CloudWatchExporter } from '@reaatech/llm-cost-telemetry-exporters';
 
 const aggregator = new CostAggregator();
@@ -53,19 +53,19 @@ import { CloudWatchClient, PutMetricAlarmCommand } from '@aws-sdk/client-cloudwa
 const cloudwatch = new CloudWatchClient({ region: 'us-east-1' });
 
 // Create alarm for budget threshold
-await cloudwatch.send(new PutMetricAlarmCommand({
-  AlarmName: 'LLM-Cost-Budget-Exceeded',
-  MetricName: 'LLMCost',
-  Namespace: 'LLM/Costs',
-  Statistic: 'Sum',
-  Period: 3600, // 1 hour
-  EvaluationPeriods: 1,
-  Threshold: 100.00, // $100 per hour
-  ComparisonOperator: 'GreaterThanThreshold',
-  Dimensions: [
-    { Name: 'Tenant', Value: 'acme-corp' }
-  ]
-}));
+await cloudwatch.send(
+  new PutMetricAlarmCommand({
+    AlarmName: 'LLM-Cost-Budget-Exceeded',
+    MetricName: 'LLMCost',
+    Namespace: 'LLM/Costs',
+    Statistic: 'Sum',
+    Period: 3600, // 1 hour
+    EvaluationPeriods: 1,
+    Threshold: 100.0, // $100 per hour
+    ComparisonOperator: 'GreaterThanThreshold',
+    Dimensions: [{ Name: 'Tenant', Value: 'acme-corp' }],
+  }),
+);
 ```
 
 ### Query with Logs Insights
@@ -90,32 +90,35 @@ const dashboardBody = JSON.stringify({
   widgets: [
     {
       type: 'metric',
-      x: 0, y: 0, width: 12, height: 6,
+      x: 0,
+      y: 0,
+      width: 12,
+      height: 6,
       properties: {
-        metrics: [
-          ['LLM/Costs', 'LLMCost', 'Tenant', 'acme-corp']
-        ],
+        metrics: [['LLM/Costs', 'LLMCost', 'Tenant', 'acme-corp']],
         period: 3600,
         stat: 'Sum',
-        title: 'LLM Costs by Tenant'
-      }
-    }
-  ]
+        title: 'LLM Costs by Tenant',
+      },
+    },
+  ],
 });
 
-await cloudwatch.send(new PutDashboardCommand({
-  DashboardName: 'LLM-Cost-Dashboard',
-  DashboardBody: dashboardBody
-}));
+await cloudwatch.send(
+  new PutDashboardCommand({
+    DashboardName: 'LLM-Cost-Dashboard',
+    DashboardBody: dashboardBody,
+  }),
+);
 ```
 
 ## Key Metrics
 
-| Metric | Unit | Dimensions | Description |
-|--------|------|------------|-------------|
-| `LLMCost` | None | Tenant, Feature, Route | Cost in USD |
-| `LLMTokens` | Count | Tenant, Feature, Model | Token count |
-| `LLMCalls` | Count | Tenant, Feature, Provider | API call count |
+| Metric      | Unit  | Dimensions                | Description    |
+| ----------- | ----- | ------------------------- | -------------- |
+| `LLMCost`   | None  | Tenant, Feature, Route    | Cost in USD    |
+| `LLMTokens` | Count | Tenant, Feature, Model    | Token count    |
+| `LLMCalls`  | Count | Tenant, Feature, Provider | API call count |
 
 ## Best Practices
 

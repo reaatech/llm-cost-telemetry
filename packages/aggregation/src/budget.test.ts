@@ -89,6 +89,16 @@ describe('Budget Manager', () => {
       // The alert should be triggered because the estimated cost hits the threshold
       expect(status.alerts).toContain('log');
     });
+
+    it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])(
+      'rejects invalid estimated cost %s',
+      async (estimatedCost) => {
+        const manager = new BudgetManager(createBudgetConfig());
+        await expect(manager.check({ tenant: 'test-tenant', estimatedCost })).rejects.toThrow(
+          RangeError,
+        );
+      },
+    );
   });
 
   describe('record', () => {
@@ -113,6 +123,15 @@ describe('Budget Manager', () => {
       const status = manager.getStatus('test-tenant');
       expect(status.dailySpent).toBe(25);
     });
+
+    it.each([-1, Number.NaN, Number.POSITIVE_INFINITY])(
+      'rejects invalid recorded cost %s',
+      async (cost) => {
+        const manager = new BudgetManager(createBudgetConfig());
+        await expect(manager.record({ tenant: 'test-tenant', cost })).rejects.toThrow(RangeError);
+        expect(manager.getStatus('test-tenant').dailySpent).toBe(0);
+      },
+    );
   });
 
   describe('getStatus', () => {

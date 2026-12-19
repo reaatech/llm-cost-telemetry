@@ -83,6 +83,8 @@ export interface MCPServerOptions {
   collectorOptions?: Partial<ConstructorParameters<typeof CostCollector>[0]>;
   /** Aggregator options */
   aggregatorOptions?: Partial<ConstructorParameters<typeof CostAggregator>[0]>;
+  /** Maximum number of flushed spans retained for retrieval. Defaults to 1000. */
+  maxSpanStoreSize?: number;
   /** Callback when spans are flushed */
   onSpanFlush?: (spans: CostSpan[]) => void | Promise<void>;
 }
@@ -97,11 +99,28 @@ export function createCostTelemetryServer(options: MCPServerOptions = {}): Serve
       dimensions: ['tenant', 'feature', 'route', 'provider', 'model'],
       timeWindows: ['minute', 'hour', 'day', 'week', 'month'],
     },
+    maxSpanStoreSize = 1000,
     onSpanFlush,
   } = options;
 
-  const aggregator = new CostAggregator(aggregatorOptions);
+  const aggregator = new CostAggregator({
+    ...aggregatorOptions,
+    maxSpans: aggregatorOptions.maxSpans ?? maxSpanStoreSize,
+  });
   const spanStore = new Map<string, CostSpan>();
+  if (!Number.isInteger(maxSpanStoreSize) || maxSpanStoreSize < 0) {
+    throw new RangeError('maxSpanStoreSize must be a non-negative integer');
+  }
+  const storeSpan = (span: CostSpan): void => {
+    if (!span.id || maxSpanStoreSize === 0) return;
+    spanStore.delete(span.id);
+    spanStore.set(span.id, { ...span });
+    while (spanStore.size > maxSpanStoreSize) {
+      const oldest = spanStore.keys().next().value;
+      if (oldest === undefined) break;
+      spanStore.delete(oldest);
+    }
+  };
 
   // Initialize components
   const collector = new CostCollector({
@@ -118,9 +137,7 @@ export function createCostTelemetryServer(options: MCPServerOptions = {}): Serve
           cacheCreationTokens: span.cacheCreationTokens,
         });
         span.costUsd = costUsd;
-        if (span.id) {
-          spanStore.set(span.id, { ...span });
-        }
+        storeSpan(span);
       }
 
       // Add to aggregator
@@ -164,7 +181,7 @@ export function createCostTelemetryServer(options: MCPServerOptions = {}): Serve
             properties: {
               provider: {
                 type: 'string',
-                enum: ['openai', 'anthropic', 'google'],
+                enum: ['openai', 'anthropic', 'google', 'perplexity'],
                 description: 'LLM provider',
               },
               model: {
@@ -417,24 +434,22 @@ export function createCostTelemetryServer(options: MCPServerOptions = {}): Serve
           const nowTime = now();
           const span: CostSpan = {
             id: generateId(),
-            provider: provider as 'openai' | 'anthropic' | 'google',
-            model: model as string,
-            inputTokens: inputTokens as number,
-            outputTokens: outputTokens as number,
-            totalTokens: (inputTokens as number) + (outputTokens as number),
+            provider,
+            model,
+            inputTokens,
+            outputTokens,
+            totalTokens: inputTokens + outputTokens,
             costUsd: 0, // Will be calculated on flush
             startTime: nowTime,
             endTime: nowTime,
             durationMs: 0,
-            cacheReadTokens: cacheReadTokens as number | undefined,
-            cacheCreationTokens: cacheCreationTokens as number | undefined,
+            cacheReadTokens,
+            cacheCreationTokens,
             telemetry,
             metadata: { estimated: false },
           };
 
-          if (span.id) {
-            spanStore.set(span.id, { ...span });
-          }
+          storeSpan(span);
           collector.add(span);
 
           return {

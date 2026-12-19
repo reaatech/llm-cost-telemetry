@@ -20,7 +20,7 @@ import { CostAggregator } from '@reaatech/llm-cost-telemetry-aggregation';
 
 const aggregator = new CostAggregator({
   dimensions: ['tenant', 'feature', 'route'],
-  timeWindows: ['minute', 'hour', 'day']
+  timeWindows: ['minute', 'hour', 'day'],
 });
 ```
 
@@ -38,8 +38,8 @@ const response = await client.chat.completions.create({
   telemetry: {
     tenant: 'acme-corp',
     feature: 'chat-support',
-    route: '/api/v1/chat'
-  }
+    route: '/api/v1/chat',
+  },
 });
 ```
 
@@ -81,7 +81,7 @@ const aggregator = new CostAggregator();
 // Get overall cost summary
 const summary = aggregator.getSummary({
   period: 'month',
-  groupBy: ['tenant', 'feature']
+  groupBy: ['tenant', 'feature'],
 });
 
 console.log('Cost Summary:');
@@ -92,13 +92,13 @@ console.log(`By feature:`, summary.byDimension?.feature);
 
 ## Key Metrics
 
-| Metric | Description | Dimensions |
-|--------|-------------|------------|
-| `total_cost` | Total cost for period | tenant, feature, route |
-| `input_tokens` | Total input tokens | tenant, feature, route |
-| `output_tokens` | Total output tokens | tenant, feature, route |
-| `api_calls` | Number of API calls | tenant, feature, route |
-| `avg_cost_per_call` | Average cost per call | tenant, feature |
+| Metric              | Description           | Dimensions             |
+| ------------------- | --------------------- | ---------------------- |
+| `total_cost`        | Total cost for period | tenant, feature, route |
+| `input_tokens`      | Total input tokens    | tenant, feature, route |
+| `output_tokens`     | Total output tokens   | tenant, feature, route |
+| `api_calls`         | Number of API calls   | tenant, feature, route |
+| `avg_cost_per_call` | Average cost per call | tenant, feature        |
 
 ## Best Practices
 
@@ -117,13 +117,13 @@ console.log(`By feature:`, summary.byDimension?.feature);
 
 ## Aggregation Dimensions
 
-| Dimension | Use Case | Example Values |
-|-----------|----------|----------------|
-| `tenant` | Multi-tenant billing | `acme-corp`, `startup-inc` |
-| `feature` | Feature cost analysis | `chat-support`, `summarization` |
-| `route` | API endpoint costs | `/api/v1/chat`, `/api/v1/summary` |
-| `model` | Model cost comparison | `gpt-4`, `claude-opus` |
-| `provider` | Provider cost comparison | `openai`, `anthropic` |
+| Dimension  | Use Case                 | Example Values                    |
+| ---------- | ------------------------ | --------------------------------- |
+| `tenant`   | Multi-tenant billing     | `acme-corp`, `startup-inc`        |
+| `feature`  | Feature cost analysis    | `chat-support`, `summarization`   |
+| `route`    | API endpoint costs       | `/api/v1/chat`, `/api/v1/summary` |
+| `model`    | Model cost comparison    | `gpt-4`, `claude-opus`            |
+| `provider` | Provider cost comparison | `openai`, `anthropic`             |
 
 ## Related Skills
 

@@ -35,17 +35,17 @@ import {
   calculateCostFromTokens,
   type CostSpan,
   type TelemetryContext,
-} from "@reaatech/llm-cost-telemetry";
+} from '@reaatech/llm-cost-telemetry';
 
 const span: CostSpan = {
   id: generateId(),
-  provider: "openai",
-  model: "gpt-4",
+  provider: 'openai',
+  model: 'gpt-4',
   inputTokens: 500,
   outputTokens: 200,
   costUsd: calculateCostFromTokens(700, 30), // $0.021
-  tenant: "acme-corp",
-  feature: "chat-support",
+  tenant: 'acme-corp',
+  feature: 'chat-support',
   timestamp: now(),
 };
 
@@ -57,27 +57,27 @@ console.log(config.budget.global.daily); // 100.0
 
 ### Domain Types
 
-| Export | Description |
-|--------|-------------|
-| `CostSpan` | Single LLM API call record: id, provider, model, tokens, cost, timing, telemetry context |
-| `CostBreakdown` | Input, output, cache read, and cache creation cost breakdown |
-| `AggregationKey` | Aggregation dimension key: tenant, feature, route, provider, model, time window |
-| `CostRecord` | Aggregated cost record with dimension metadata |
-| `PricingTier` | Model pricing per 1M tokens: input, output, cache read, cache creation |
-| `BudgetConfig` / `BudgetLimits` | Per-tenant budget limits with cascading defaults |
-| `BudgetStatus` | Current budget utilization: daily/monthly percentages, triggered alerts |
-| `TelemetryConfig` | OTel configuration: endpoint, service name, sampling rate |
-| `TelemetryContext` | Telemetry context attached to API calls: tenant, feature, route, metadata |
-| `CostSummary` | Aggregated cost summary grouped by dimension |
+| Export                          | Description                                                                              |
+| ------------------------------- | ---------------------------------------------------------------------------------------- |
+| `CostSpan`                      | Single LLM API call record: id, provider, model, tokens, cost, timing, telemetry context |
+| `CostBreakdown`                 | Input, output, cache read, and cache creation cost breakdown                             |
+| `AggregationKey`                | Aggregation dimension key: tenant, feature, route, provider, model, time window          |
+| `CostRecord`                    | Aggregated cost record with dimension metadata                                           |
+| `PricingTier`                   | Model pricing per 1M tokens: input, output, cache read, cache creation                   |
+| `BudgetConfig` / `BudgetLimits` | Per-tenant budget limits with cascading defaults                                         |
+| `BudgetStatus`                  | Current budget utilization: daily/monthly percentages, triggered alerts                  |
+| `TelemetryConfig`               | OTel configuration: endpoint, service name, sampling rate                                |
+| `TelemetryContext`              | Telemetry context attached to API calls: tenant, feature, route, metadata                |
+| `CostSummary`                   | Aggregated cost summary grouped by dimension                                             |
 
 ### Zod Schemas
 
 Every domain type has a matching Zod schema for runtime validation:
 
 ```typescript
-import { CostSpanSchema, TelemetryContextSchema } from "@reaatech/llm-cost-telemetry";
+import { CostSpanSchema, TelemetryContextSchema } from '@reaatech/llm-cost-telemetry';
 
-const span = CostSpanSchema.parse(rawData);     // throws on invalid input
+const span = CostSpanSchema.parse(rawData); // throws on invalid input
 const ctx = TelemetryContextSchema.parse(meta); // validates tenant/feature/route
 ```
 
@@ -85,45 +85,45 @@ const ctx = TelemetryContextSchema.parse(meta); // validates tenant/feature/rout
 
 ### Utilities
 
-| Function | Description |
-|----------|-------------|
-| `generateId()` | UUID v4 via `crypto.randomUUID` |
-| `now()` / `nowMs()` | Current timestamp as `Date` or milliseconds |
-| `sleep(ms)` | Promise-based delay |
-| `getWindowStart(date, window)` | Start of a time window (minute/hour/day/week/month) |
-| `getWindowEnd(date, window)` | End of a time window |
-| `formatISODate(date)` / `parseISODate(iso)` | ISO date formatting and parsing |
-| `clamp(value, min, max)` | Number clamping |
-| `percentage(part, total)` | Percentage calculation |
-| `roundTo(value, decimals)` | Decimal rounding |
-| `calculateCostFromTokens(tokens, pricePerMillion)` | (tokens / 1,000,000) × price |
-| `deepClone(obj)` | JSON-based deep clone |
-| `isEmpty(obj)` | Empty object check |
-| `deepMerge(target, source)` | Recursive object merge |
-| `retryWithBackoff(fn, options)` | Exponential backoff retry loop |
-| `batchArray(arr, batchSize)` | Array batch chunking |
-| `sanitizeLabel(value)` | Sanitize string for use as a metric label |
-| `simpleHash(str)` | String hashing for grouping |
-| `getEnvVar(name, default?)` / `getEnvInt` / `getEnvFloat` / `getEnvBool` | Environment variable loaders |
+| Function                                                                 | Description                                         |
+| ------------------------------------------------------------------------ | --------------------------------------------------- |
+| `generateId()`                                                           | UUID v4 via `crypto.randomUUID`                     |
+| `now()` / `nowMs()`                                                      | Current timestamp as `Date` or milliseconds         |
+| `sleep(ms)`                                                              | Promise-based delay                                 |
+| `getWindowStart(date, window)`                                           | Start of a time window (minute/hour/day/week/month) |
+| `getWindowEnd(date, window)`                                             | End of a time window                                |
+| `formatISODate(date)` / `parseISODate(iso)`                              | ISO date formatting and parsing                     |
+| `clamp(value, min, max)`                                                 | Number clamping                                     |
+| `percentage(part, total)`                                                | Percentage calculation                              |
+| `roundTo(value, decimals)`                                               | Decimal rounding                                    |
+| `calculateCostFromTokens(tokens, pricePerMillion)`                       | (tokens / 1,000,000) × price                        |
+| `deepClone(obj)`                                                         | JSON-based deep clone                               |
+| `isEmpty(obj)`                                                           | Empty object check                                  |
+| `deepMerge(target, source)`                                              | Recursive object merge                              |
+| `retryWithBackoff(fn, options)`                                          | Exponential backoff retry loop                      |
+| `batchArray(arr, batchSize)`                                             | Array batch chunking                                |
+| `sanitizeLabel(value)`                                                   | Sanitize string for use as a metric label           |
+| `simpleHash(str)`                                                        | String hashing for grouping                         |
+| `getEnvVar(name, default?)` / `getEnvInt` / `getEnvFloat` / `getEnvBool` | Environment variable loaders                        |
 
 ### Configuration
 
-| Export | Description |
-|--------|-------------|
-| `loadConfig()` | Loads complete `AppConfig` from environment variables |
-| `loadTelemetryConfig()` | OTel settings from `OTEL_*` env vars |
-| `loadBudgetConfig()` | Budget limits with optional `TENANT_BUDGETS` JSON |
-| `loadCloudWatchConfig()` | AWS CloudWatch exporter settings |
-| `loadCloudMonitoringConfig()` | GCP Cloud Monitoring exporter settings |
-| `loadPhoenixConfig()` | Grafana Loki/Phoenix exporter settings |
-| `DEFAULT_CONFIG` | Hardcoded fallback configuration |
+| Export                        | Description                                           |
+| ----------------------------- | ----------------------------------------------------- |
+| `loadConfig()`                | Loads complete `AppConfig` from environment variables |
+| `loadTelemetryConfig()`       | OTel settings from `OTEL_*` env vars                  |
+| `loadBudgetConfig()`          | Budget limits with optional `TENANT_BUDGETS` JSON     |
+| `loadCloudWatchConfig()`      | AWS CloudWatch exporter settings                      |
+| `loadCloudMonitoringConfig()` | GCP Cloud Monitoring exporter settings                |
+| `loadPhoenixConfig()`         | Grafana Loki/Phoenix exporter settings                |
+| `DEFAULT_CONFIG`              | Hardcoded fallback configuration                      |
 
 ## Usage Patterns
 
 ### Runtime Validation at Boundaries
 
 ```typescript
-import { CostSpanSchema, type CostSpan } from "@reaatech/llm-cost-telemetry";
+import { CostSpanSchema, type CostSpan } from '@reaatech/llm-cost-telemetry';
 
 function ingestSpan(raw: unknown): CostSpan {
   return CostSpanSchema.parse(raw); // throws ZodError on invalid data
@@ -133,16 +133,16 @@ function ingestSpan(raw: unknown): CostSpan {
 ### Time Window Arithmetic
 
 ```typescript
-import { getWindowStart, getWindowEnd } from "@reaatech/llm-cost-telemetry";
+import { getWindowStart, getWindowEnd } from '@reaatech/llm-cost-telemetry';
 
-const dayStart = getWindowStart(new Date(), "day");  // today at 00:00:00
-const dayEnd = getWindowEnd(new Date(), "day");      // tomorrow at 00:00:00
+const dayStart = getWindowStart(new Date(), 'day'); // today at 00:00:00
+const dayEnd = getWindowEnd(new Date(), 'day'); // tomorrow at 00:00:00
 ```
 
 ### Configuration from Environment
 
 ```typescript
-import { loadConfig } from "@reaatech/llm-cost-telemetry";
+import { loadConfig } from '@reaatech/llm-cost-telemetry';
 
 const config = loadConfig();
 // Reads: OTEL_SERVICE_NAME, DEFAULT_DAILY_BUDGET, TENANT_BUDGETS,

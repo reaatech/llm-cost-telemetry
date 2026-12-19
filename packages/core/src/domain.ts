@@ -3,7 +3,7 @@
  */
 
 /** LLM Provider types */
-export type Provider = 'openai' | 'anthropic' | 'google';
+export type Provider = 'openai' | 'anthropic' | 'google' | 'perplexity';
 
 /** Time window types for aggregation */
 export type TimeWindow = 'minute' | 'hour' | 'day' | 'week' | 'month';
@@ -29,7 +29,7 @@ export interface CostSpan {
   traceId?: string;
   /** Parent span ID if nested */
   parentSpanId?: string;
-  /** LLM provider (openai, anthropic, google) */
+  /** LLM provider (openai, anthropic, google, perplexity) */
   provider: Provider;
   /** Model name (e.g., gpt-4, claude-opus-20240229) */
   model: string;

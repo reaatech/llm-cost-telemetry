@@ -78,7 +78,7 @@ describe('calculateCost', () => {
       provider: 'openai',
       model: 'gpt-4',
       inputTokens: 1000,
-      outputTokens: 500
+      outputTokens: 500,
     });
 
     expect(costUsd).toBeCloseTo(0.06, 4);

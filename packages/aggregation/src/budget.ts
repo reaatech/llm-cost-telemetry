@@ -9,6 +9,12 @@ import type {
 } from '@reaatech/llm-cost-telemetry';
 import { percentage, roundTo } from '@reaatech/llm-cost-telemetry';
 
+function assertValidAmount(value: number, name: string): void {
+  if (!Number.isFinite(value) || value < 0) {
+    throw new RangeError(`${name} must be a finite non-negative number`);
+  }
+}
+
 /**
  * Budget tracking state for a tenant
  */
@@ -45,6 +51,7 @@ export class BudgetManager {
     context?: Partial<TelemetryContext>;
   }): Promise<BudgetStatus> {
     const { tenant, estimatedCost } = options;
+    assertValidAmount(estimatedCost, 'estimatedCost');
     const state = this.getOrCreateState(tenant);
     this.resetPeriodsIfNeeded(state);
 
@@ -83,6 +90,7 @@ export class BudgetManager {
     context?: Partial<TelemetryContext>;
   }): Promise<void> {
     const { tenant, cost } = options;
+    assertValidAmount(cost, 'cost');
     const state = this.getOrCreateState(tenant);
     this.resetPeriodsIfNeeded(state);
 
@@ -218,6 +226,9 @@ export class BudgetManager {
    * Set budget limits for a tenant
    */
   setLimits(tenant: string, limits: { daily?: number; monthly?: number }): void {
+    for (const [name, value] of Object.entries(limits)) {
+      if (value !== undefined) assertValidAmount(value, name);
+    }
     if (!this.config.tenants) {
       this.config.tenants = {};
     }

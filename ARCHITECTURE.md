@@ -62,26 +62,31 @@
 ## Design Principles
 
 ### 1. Zero-Overhead Wrapping
+
 - Provider wrappers add minimal latency (<1ms)
 - Non-blocking cost calculation and export
 - Graceful degradation on telemetry failures
 
 ### 2. Accurate Cost Calculation
+
 - Within 1% of provider billing
 - Provider-specific token counting
 - Cache-aware pricing (Anthropic prompt caching)
 
 ### 3. Provider-Agnostic Interface
+
 - Unified API for all LLM providers
 - Consistent telemetry across providers
 - Easy addition of new providers
 
 ### 4. No Cost Data Loss
+
 - Durable buffering with flush guarantees
 - Retry logic with exponential backoff
 - Dead letter queue for failed exports
 
 ### 5. Privacy by Design
+
 - Never export user data or conversation content
 - PII redaction in all logs
 - Minimal data collection (tokens, cost, metadata only)
@@ -130,16 +135,16 @@
 └───────────────┘     └────────────────────────────────┘
 ```
 
-| Package | Directory | Dependencies |
-|---------|-----------|-------------|
-| `@reaatech/llm-cost-telemetry` | `packages/core` | zod |
-| `@reaatech/llm-cost-telemetry-calculator` | `packages/calculator` | core, tiktoken |
-| `@reaatech/llm-cost-telemetry-providers` | `packages/providers` | core (peers: openai, @anthropic-ai/sdk, @google/generative-ai) |
-| `@reaatech/llm-cost-telemetry-aggregation` | `packages/aggregation` | core |
-| `@reaatech/llm-cost-telemetry-observability` | `packages/observability` | core, @opentelemetry/*, pino |
-| `@reaatech/llm-cost-telemetry-exporters` | `packages/exporters` | core, observability (peers: @aws-sdk/client-cloudwatch, @google-cloud/monitoring) |
-| `@reaatech/llm-cost-telemetry-mcp` | `packages/mcp` | core, calculator, aggregation, @modelcontextprotocol/sdk |
-| `@reaatech/llm-cost-telemetry-cli` | `packages/cli` | core, aggregation, exporters, commander |
+| Package                                      | Directory                | Dependencies                                                                      |
+| -------------------------------------------- | ------------------------ | --------------------------------------------------------------------------------- |
+| `@reaatech/llm-cost-telemetry`               | `packages/core`          | zod                                                                               |
+| `@reaatech/llm-cost-telemetry-calculator`    | `packages/calculator`    | core, tiktoken                                                                    |
+| `@reaatech/llm-cost-telemetry-providers`     | `packages/providers`     | core (peers: openai, @anthropic-ai/sdk, @google/generative-ai)                    |
+| `@reaatech/llm-cost-telemetry-aggregation`   | `packages/aggregation`   | core                                                                              |
+| `@reaatech/llm-cost-telemetry-observability` | `packages/observability` | core, @opentelemetry/*, pino                                                      |
+| `@reaatech/llm-cost-telemetry-exporters`     | `packages/exporters`     | core, observability (peers: @aws-sdk/client-cloudwatch, @google-cloud/monitoring) |
+| `@reaatech/llm-cost-telemetry-mcp`           | `packages/mcp`           | core, calculator, aggregation, @modelcontextprotocol/sdk                          |
+| `@reaatech/llm-cost-telemetry-cli`           | `packages/cli`           | core, aggregation, exporters, commander                                           |
 
 ---
 
@@ -406,21 +411,21 @@ Exposes LLM cost telemetry as MCP tools for agent integration.
 
 Every LLM call generates OpenTelemetry spans via `@reaatech/llm-cost-telemetry-observability`:
 
-| Span | Attributes |
-|------|------------|
-| `gen_ai.client.call` | provider, model, input_tokens, output_tokens, cost_usd |
-| `gen_ai.client.cost.calculate` | model, tokens, pricing_tier |
-| `gen_ai.client.cost.export` | exporter, batch_size, status |
+| Span                           | Attributes                                             |
+| ------------------------------ | ------------------------------------------------------ |
+| `gen_ai.client.call`           | provider, model, input_tokens, output_tokens, cost_usd |
+| `gen_ai.client.cost.calculate` | model, tokens, pricing_tier                            |
+| `gen_ai.client.cost.export`    | exporter, batch_size, status                           |
 
 ### Metrics
 
-| Metric | Type | Labels | Description |
-|--------|------|--------|-------------|
-| `gen_ai.client.token.use` | Counter | `provider`, `model`, `type` | Token usage |
-| `gen_ai.client.operation.duration` | Histogram | `provider`, `model`, `tenant` | Cost in USD |
-| `gen_ai.client.operation.calls` | Counter | `provider`, `model`, `status` | API calls |
-| `gen_ai.client.operation.errors` | Counter | `provider`, `error_type` | Error count |
-| `llm.budget.utilization` | UpDownCounter | `tenant` | Budget usage % |
+| Metric                             | Type          | Labels                        | Description    |
+| ---------------------------------- | ------------- | ----------------------------- | -------------- |
+| `gen_ai.client.token.use`          | Counter       | `provider`, `model`, `type`   | Token usage    |
+| `gen_ai.client.operation.duration` | Histogram     | `provider`, `model`, `tenant` | Cost in USD    |
+| `gen_ai.client.operation.calls`    | Counter       | `provider`, `model`, `status` | API calls      |
+| `gen_ai.client.operation.errors`   | Counter       | `provider`, `error_type`      | Error count    |
+| `llm.budget.utilization`           | UpDownCounter | `tenant`                      | Budget usage % |
 
 ### Logging
 
@@ -448,28 +453,28 @@ All logs are structured JSON with standard fields:
 
 ## Build & Toolchain
 
-| Tool | Purpose |
-|------|---------|
-| **pnpm** | Package manager with workspaces |
-| **Turborepo** | Monorepo task orchestration |
-| **tsup** | Per-package build (dual CJS/ESM) |
-| **Biome** | Lint and format |
-| **Vitest** | Test runner |
-| **Changesets** | Versioning and changelog generation |
+| Tool               | Purpose                                 |
+| ------------------ | --------------------------------------- |
+| **pnpm**           | Package manager with workspaces         |
+| **Turborepo**      | Monorepo task orchestration             |
+| **tsup**           | Per-package build (dual CJS/ESM)        |
+| **Biome**          | Lint and format                         |
+| **Vitest**         | Test runner                             |
+| **Changesets**     | Versioning and changelog generation     |
 | **TypeScript 5.8** | Strict mode with `verbatimModuleSyntax` |
 
 ---
 
 ## Failure Modes
 
-| Failure | Detection | Recovery |
-|---------|-----------|----------|
-| Provider API error | Non-2xx response | Retry with backoff, record error span |
-| Cost calculation error | Exception in calculator | Log error, use fallback estimation |
-| Export failure | Exporter returns error | Retry with backoff, buffer for later |
-| Buffer overflow | Memory threshold exceeded | Drop oldest spans, emit warning |
-| Budget exceeded | Budget check fails | Block request (if configured), alert |
-| Timeout | Request exceeds timeout | Return partial results, log warning |
+| Failure                | Detection                 | Recovery                              |
+| ---------------------- | ------------------------- | ------------------------------------- |
+| Provider API error     | Non-2xx response          | Retry with backoff, record error span |
+| Cost calculation error | Exception in calculator   | Log error, use fallback estimation    |
+| Export failure         | Exporter returns error    | Retry with backoff, buffer for later  |
+| Buffer overflow        | Memory threshold exceeded | Drop oldest spans, emit warning       |
+| Budget exceeded        | Budget check fails        | Block request (if configured), alert  |
+| Timeout                | Request exceeds timeout   | Return partial results, log warning   |
 
 ---
 
