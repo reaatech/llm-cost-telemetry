@@ -38,7 +38,7 @@
   },
   "dependencies": {
     "@aws-sdk/client-cloudwatch": "^3.1194.0",
-    "@google-cloud/monitoring": "^5.4.0",
+    "@google-cloud/monitoring": "^6.3.1",
     "@reaatech/llm-cost-telemetry": "workspace:*",
     "@reaatech/llm-cost-telemetry-observability": "workspace:*"
   },
