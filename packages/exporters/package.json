@@ -37,7 +37,7 @@
     "clean": "rm -rf dist"
   },
   "dependencies": {
-    "@aws-sdk/client-cloudwatch": "^3.1194.0",
+    "@aws-sdk/client-cloudwatch": "^3.1197.0",
     "@google-cloud/monitoring": "^5.4.0",
     "@reaatech/llm-cost-telemetry": "workspace:*",
     "@reaatech/llm-cost-telemetry-observability": "workspace:*"
