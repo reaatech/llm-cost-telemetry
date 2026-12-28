@@ -56,9 +56,9 @@
     }
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "^1.23.0",
+    "@anthropic-ai/sdk": "^1.25.0",
     "@google/generative-ai": "^0.24.1",
-    "openai": "^7.80.0",
+    "openai": "^7.82.1",
     "tsup": "^9.0.0",
     "typescript": "npm:@typescript/typescript6@6.0.2",
     "vitest": "^5.1.2"
